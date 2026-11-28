@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SocioMobileApp.ViewModels"
+             x:Class="SocioMobileApp.Views.RegistroPage"
+             x:DataType="vm:RegistroViewModel"
+             Title="Crear cuenta">
+    <ScrollView>
+        <VerticalStackLayout>
+            <VerticalStackLayout BackgroundColor="{StaticResource Primary}" Padding="24,8,24,52" Spacing="6">
+                <Label Text="Crea tu cuenta" FontFamily="Poppins700" FontSize="25" TextColor="White" />
+                <Label Text="Es la misma cuenta de la web. Con tu cédula, Booking también te reconoce." FontSize="14" TextColor="{StaticResource Primary100}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Tarjeta}" Margin="16,-32,16,0" Padding="20" Stroke="Transparent">
+                <Border.Shadow>
+                    <Shadow Brush="#1C2B2A" Offset="0,8" Radius="20" Opacity="0.12" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Nombres" Style="{StaticResource Etiqueta}" />
+                            <Border Style="{StaticResource Campo}">
+                                <Entry Placeholder="Como en tu cédula" Text="{Binding Nombre}" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6">
+                            <Label Text="Apellidos" Style="{StaticResource Etiqueta}" />
+                            <Border Style="{StaticResource Campo}">
+                                <Entry Text="{Binding Apellido}" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="Cédula" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Grid ColumnDefinitions="20,*" ColumnSpacing="10">
+                            <Image Source="ic_cedula.png" WidthRequest="18" HeightRequest="18" />
+                            <Entry Grid.Column="1" Placeholder="10 dígitos" Text="{Binding Documento}" Keyboard="Numeric" MaxLength="10" />
+                        </Grid>
+                    </Border>
+                    <Label Text="Se usa en tus reservas y para validar tu identidad en el punto de encuentro." Style="{StaticResource Atenuado}" FontSize="12" />
+
+                    <Label Text="Correo" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Grid ColumnDefinitions="20,*" ColumnSpacing="10">
+                            <Image Source="ic_correo.png" WidthRequest="18" HeightRequest="18" />
+                            <Entry Grid.Column="1" Placeholder="nombre@correo.com" Text="{Binding Email}" Keyboard="Email" />
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Teléfono / WhatsApp" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Grid ColumnDefinitions="20,*" ColumnSpacing="10">
+                            <Image Source="ic_telefono.png" WidthRequest="18" HeightRequest="18" />
+                            <Entry Grid.Column="1" Placeholder="09XXXXXXXX" Text="{Binding Telefono}" Keyboard="Telephone" MaxLength="10" />
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Contraseña" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Grid ColumnDefinitions="20,*" ColumnSpacing="10">
+                            <Image Source="ic_candado.png" WidthRequest="18" HeightRequest="18" />
+                            <Entry Grid.Column="1" Placeholder="8 o más, con letras y números" Text="{Binding Password}" IsPassword="True" />
+                        </Grid>
+                    </Border>
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" Margin="0,4,0,0">
+                        <CheckBox IsChecked="{Binding AceptaTerminos}" />
+                        <Label Grid.Column="1" Text="Acepto los términos y la política de privacidad" FontSize="14" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label Text="{Binding Error}" TextColor="{StaticResource Peligro}" FontSize="14" />
+                    <Grid>
+                        <Button Text="Crear cuenta" Command="{Binding RegistrarCommand}" />
+                        <ActivityIndicator IsRunning="{Binding Cargando}" IsVisible="{Binding Cargando}" Color="White" WidthRequest="22" HeightRequest="22" HorizontalOptions="End" Margin="0,0,16,0" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+            <BoxView HeightRequest="28" Color="Transparent" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

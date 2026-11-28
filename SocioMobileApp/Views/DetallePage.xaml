@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SocioMobileApp.ViewModels"
+             xmlns:m="clr-namespace:SocioMobileApp.Models"
+             x:Class="SocioMobileApp.Views.DetallePage"
+             x:DataType="vm:DetalleViewModel"
+             Title="Detalle">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="0,0,0,24">
+                <!-- Foto (o marcador si no hay) -->
+                <Grid HeightRequest="260" BackgroundColor="{StaticResource Primary50}">
+                    <Image Source="ic_montana.png" WidthRequest="56" HeightRequest="56" Opacity="0.6" />
+                    <Image Source="{Binding Servicio.FotoPrincipal}" Aspect="AspectFill"
+                           SemanticProperties.Description="{Binding Servicio.Titulo}" />
+                </Grid>
+
+                <!-- Tarjeta de información que sube sobre la foto -->
+                <Border Style="{StaticResource Tarjeta}" Margin="12,-36,12,0" Padding="18" Stroke="Transparent">
+                    <Border.Shadow>
+                        <Shadow Brush="#1C2B2A" Offset="0,6" Radius="18" Opacity="0.12" />
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding Servicio.Titulo}" Style="{StaticResource Titulo}" />
+                        <HorizontalStackLayout Spacing="6">
+                            <Image Source="ic_operador_gris.png" WidthRequest="16" HeightRequest="16" />
+                            <Label Text="{Binding Servicio.Proveedor}" Style="{StaticResource Atenuado}" FontSize="14" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="6">
+                            <Image Source="ic_estrella.png" WidthRequest="16" HeightRequest="16" IsVisible="{Binding Servicio.TieneResenas}" />
+                            <Label Text="{Binding Servicio.CalificacionTexto}" Style="{StaticResource Atenuado}" FontSize="14" />
+                        </HorizontalStackLayout>
+                        <BoxView HeightRequest="1" Margin="0,4" />
+                        <!-- Datos clave -->
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                            <HorizontalStackLayout Spacing="8" IsVisible="{Binding Servicio.TieneCiudad}">
+                                <Image Source="ic_ubicacion.png" WidthRequest="18" HeightRequest="18" />
+                                <Label Text="{Binding Servicio.Ciudad}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Texto}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Grid.Column="1" Spacing="8" IsVisible="{Binding Servicio.TieneDuracion}">
+                                <Image Source="ic_reloj.png" WidthRequest="18" HeightRequest="18" />
+                                <Label Text="{Binding Servicio.DuracionTexto}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Texto}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="8">
+                                <Image Source="ic_escudo.png" WidthRequest="18" HeightRequest="18" />
+                                <Label Text="{Binding Servicio.CancelacionTexto}" FontSize="14" TextColor="{StaticResource Exito}" FontFamily="OpenSansSemibold" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Padding="20,18,20,0" Spacing="10">
+                    <Label Text="Sobre esta experiencia" Style="{StaticResource Seccion}" />
+                    <Label Text="{Binding Servicio.DescripcionLarga}" FontSize="15" LineHeight="1.35" />
+                    <Border Style="{StaticResource Tarjeta}" Padding="14" BackgroundColor="{StaticResource Primary50}" Stroke="Transparent"
+                            IsVisible="{Binding Servicio.TienePuntoEncuentro}">
+                        <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                            <Image Source="ic_ubicacion.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Start" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                <Label Text="Punto de encuentro" Style="{StaticResource Etiqueta}" TextColor="{StaticResource PrimaryStrong}" />
+                                <Label Text="{Binding Servicio.PuntoEncuentro}" FontSize="14" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding Servicio.TieneIncluye}">
+                        <Label Text="Incluye" Style="{StaticResource Seccion}" Margin="0,6,0,0" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Servicio.Incluye}" Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="20,*" ColumnSpacing="8">
+                                        <Image Source="ic_listo.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Start" />
+                                        <Label Grid.Column="1" Text="{Binding .}" FontSize="14" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- Sin precio publicado no se vende (no se inventa un valor) -->
+                <Border Style="{StaticResource Tarjeta}" Margin="20,16,20,0" Padding="14" BackgroundColor="{StaticResource AvisoFondo}" Stroke="Transparent"
+                        IsVisible="{Binding SinPrecio}">
+                    <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                        <Image Source="ic_alerta.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Start" />
+                        <Label Grid.Column="1" Text="Precio no disponible: esta atracción no se puede reservar desde la app por ahora." TextColor="{StaticResource Aviso}" FontSize="14" />
+                    </Grid>
+                </Border>
+
+                <!-- ── Reserva en pasos ── -->
+                <VerticalStackLayout IsVisible="{Binding TienePrecio}" Padding="16,20,16,0" Spacing="14">
+                    <Label Text="Reserva tu lugar" Style="{StaticResource Titulo}" FontSize="21" Margin="4,0" />
+
+                    <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding TieneAvisoPersonal}" BackgroundColor="{StaticResource InfoFondo}" Stroke="Transparent" Padding="14">
+                        <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                            <Image Source="ic_info.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Start" />
+                            <Label Grid.Column="1" Text="{Binding AvisoPersonal}" FontSize="14" TextColor="{StaticResource Info}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 1. Fecha -->
+                    <Border Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="10">
+                            <HorizontalStackLayout Spacing="8">
+                                <Image Source="ic_calendario.png" WidthRequest="20" HeightRequest="20" />
+                                <Label Text="1. Fecha" Style="{StaticResource Seccion}" />
+                            </HorizontalStackLayout>
+                            <Border Style="{StaticResource Campo}">
+                                <DatePicker Date="{Binding Fecha}" MinimumDate="{Binding FechaMinima}" Format="dddd d 'de' MMMM yyyy" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- 2. Turno con aforo restante -->
+                    <Border Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="10">
+                            <HorizontalStackLayout Spacing="8">
+                                <Image Source="ic_reloj.png" WidthRequest="20" HeightRequest="20" />
+                                <Label Text="2. Turno" Style="{StaticResource Seccion}" />
+                            </HorizontalStackLayout>
+                            <ActivityIndicator IsRunning="{Binding CargandoTurnos}" IsVisible="{Binding CargandoTurnos}" HorizontalOptions="Start" WidthRequest="26" HeightRequest="26" />
+                            <Label Text="{Binding MensajeTurnos}" FontSize="14" TextColor="{StaticResource Aviso}" />
+                            <FlexLayout BindableLayout.ItemsSource="{Binding Turnos}" Wrap="Wrap" AlignItems="Start" JustifyContent="Start" IsVisible="{Binding HayTurnos}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="m:TurnoModel">
+                                        <Border Padding="14,0" Margin="0,0,8,8" HeightRequest="44" StrokeThickness="1.5" Stroke="{StaticResource Primary}"
+                                                BackgroundColor="White" IsEnabled="{Binding Disponible}"
+                                                SemanticProperties.Description="{Binding Texto}">
+                                            <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SeleccionarTurnoCommand, Source={RelativeSource AncestorType={x:Type vm:DetalleViewModel}}, x:DataType=vm:DetalleViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{Binding Texto}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource PrimaryStrong}" VerticalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Seleccionado}" Value="True">
+                                                        <Setter Property="TextColor" Value="White" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Disponible}" Value="False">
+                                                    <Setter Property="Opacity" Value="0.45" />
+                                                    <Setter Property="Stroke" Value="{StaticResource BordeFuerte}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                            <Label Text="Los cupos se actualizan solos cada 10 segundos." Style="{StaticResource Atenuado}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- 3. Entradas por edad -->
+                    <Border Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="6">
+                            <HorizontalStackLayout Spacing="8">
+                                <Image Source="ic_personas.png" WidthRequest="20" HeightRequest="20" />
+                                <Label Text="3. Personas" Style="{StaticResource Seccion}" />
+                            </HorizontalStackLayout>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Categorias}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="m:TicketCategoria">
+                                        <Grid ColumnDefinitions="*,48,44,48" ColumnSpacing="6" Padding="0,8">
+                                            <VerticalStackLayout VerticalOptions="Center">
+                                                <Label Text="{Binding Nombre}" FontFamily="OpenSansSemibold" FontSize="15" TextColor="{StaticResource Texto}" />
+                                                <Label Text="{Binding PrecioTexto}" Style="{StaticResource Atenuado}" />
+                                            </VerticalStackLayout>
+                                            <Button Grid.Column="1" ImageSource="ic_menos.png" Padding="0" WidthRequest="48" HeightRequest="48" CornerRadius="24"
+                                                    Style="{StaticResource BotonSuave}"
+                                                    Command="{Binding DecrementarCommand, Source={RelativeSource AncestorType={x:Type vm:DetalleViewModel}}, x:DataType=vm:DetalleViewModel}"
+                                                    CommandParameter="{Binding .}" SemanticProperties.Description="Quitar una persona" />
+                                            <Label Grid.Column="2" Text="{Binding Cantidad}" FontFamily="Poppins600" FontSize="19" HorizontalTextAlignment="Center" VerticalOptions="Center" TextColor="{StaticResource Texto}" />
+                                            <Button Grid.Column="3" ImageSource="ic_mas_blanco.png" Padding="0" WidthRequest="48" HeightRequest="48" CornerRadius="24"
+                                                    Command="{Binding IncrementarCommand, Source={RelativeSource AncestorType={x:Type vm:DetalleViewModel}}, x:DataType=vm:DetalleViewModel}"
+                                                    CommandParameter="{Binding .}" SemanticProperties.Description="Agregar una persona" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- 4. Titular -->
+                    <Border Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="10">
+                            <HorizontalStackLayout Spacing="8">
+                                <Image Source="ic_cedula.png" WidthRequest="20" HeightRequest="20" />
+                                <Label Text="4. Titular y pago" Style="{StaticResource Seccion}" />
+                            </HorizontalStackLayout>
+                            <VerticalStackLayout IsVisible="{Binding SinSesion}" Spacing="10">
+                                <Label Text="Inicia sesión con tu cuenta de Descubre EC para reservar. Tus datos se completan solos." FontSize="14" />
+                                <Button Text="Iniciar sesión" Command="{Binding IniciarSesionCommand}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout IsVisible="{Binding HaySesion}" Spacing="8">
+                                <Label Text="Nombre y apellido" Style="{StaticResource Etiqueta}" />
+                                <Border Style="{StaticResource Campo}">
+                                    <Entry Text="{Binding Nombre}" Placeholder="Como en tu cédula" />
+                                </Border>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label Text="Celular" Style="{StaticResource Etiqueta}" />
+                                        <Border Style="{StaticResource Campo}">
+                                            <Entry Text="{Binding Telefono}" Placeholder="09XXXXXXXX" Keyboard="Telephone" MaxLength="10" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                        <Label Text="Cédula" Style="{StaticResource Etiqueta}" />
+                                        <Border Style="{StaticResource Campo}">
+                                            <Entry Text="{Binding Documento}" Placeholder="10 dígitos" Keyboard="Numeric" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Label Text="Correo" Style="{StaticResource Etiqueta}" />
+                                <Border Style="{StaticResource Campo}">
+                                    <Entry Text="{Binding Email}" Keyboard="Email" />
+                                </Border>
+                                <Label Text="Forma de pago" Style="{StaticResource Etiqueta}" />
+                                <Border Style="{StaticResource Campo}">
+                                    <Picker ItemsSource="{Binding MetodosPago}" SelectedItem="{Binding MetodoPago}" ItemDisplayBinding="{Binding Nombre, x:DataType=vm:MetodoPago}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="Cancelación con reembolso del 100 % hasta 24 h antes de la salida." Style="{StaticResource Atenuado}" HorizontalTextAlignment="Center" Margin="12,0" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Barra inferior fija: lo elegido, el total y la acción principal (dorado = solo para comprar) -->
+        <Border Grid.Row="1" IsVisible="{Binding TienePrecio}" BackgroundColor="White" StrokeThickness="0" Padding="16,12,16,16">
+            <Border.Shadow>
+                <Shadow Brush="#1C2B2A" Offset="0,-4" Radius="16" Opacity="0.12" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding Error}" TextColor="{StaticResource Peligro}" FontSize="14" IsVisible="{Binding TieneError}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="{Binding ResumenSeleccion}" Style="{StaticResource Atenuado}" />
+                        <Label Text="{Binding TotalTexto}" FontFamily="Poppins700" FontSize="22" TextColor="{StaticResource Texto}" />
+                    </VerticalStackLayout>
+                    <Grid Grid.Column="1">
+                        <Button Text="Reservar" Command="{Binding ReservarCommand}" Style="{StaticResource BotonCta}" WidthRequest="150"
+                                ImageSource="ic_ticket_oscuro.png" ContentLayout="Left,8" />
+                        <ActivityIndicator IsRunning="{Binding Enviando}" IsVisible="{Binding Enviando}" Color="{StaticResource CtaInk}" WidthRequest="24" HeightRequest="24" />
+                    </Grid>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

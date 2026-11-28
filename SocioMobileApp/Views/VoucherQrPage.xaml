@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SocioMobileApp.ViewModels"
+             x:Class="SocioMobileApp.Views.VoucherQrPage"
+             x:DataType="vm:VoucherViewModel"
+             Title="Voucher">
+    <ScrollView>
+        <VerticalStackLayout>
+            <!-- Encabezado de éxito (momento cumbre del flujo de compra) -->
+            <VerticalStackLayout BackgroundColor="{StaticResource Primary}" Padding="24,8,24,64" Spacing="6">
+                <Border WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 28" StrokeThickness="0" BackgroundColor="#1AFFFFFF" HorizontalOptions="Center">
+                    <Image Source="ic_check_blanco.png" WidthRequest="30" HeightRequest="30" />
+                </Border>
+                <Label Text="{Binding Encabezado}" FontFamily="Poppins700" FontSize="24" TextColor="White" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding Subencabezado}" FontSize="14" TextColor="{StaticResource Primary100}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- El boleto -->
+            <Border Style="{StaticResource Tarjeta}" Margin="16,-44,16,0" Padding="0" Stroke="Transparent">
+                <Border.Shadow>
+                    <Shadow Brush="#1C2B2A" Offset="0,8" Radius="20" Opacity="0.14" />
+                </Border.Shadow>
+                <VerticalStackLayout>
+                    <VerticalStackLayout Padding="20,20,20,12" Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding Reserva.Atraccion}" Style="{StaticResource Subtitulo}" FontSize="18" />
+                            <Border Grid.Column="1" Style="{StaticResource Chip}" VerticalOptions="Start">
+                                <Label Text="{Binding Reserva.EstadoTexto}" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource PrimaryStrong}" />
+                            </Border>
+                        </Grid>
+                        <Label Text="{Binding Reserva.OrigenTexto}" Style="{StaticResource Atenuado}" />
+                    </VerticalStackLayout>
+
+                    <!-- QR con el código real: lo escanea el guía en el punto de encuentro -->
+                    <Image Source="{Binding Qr}" WidthRequest="230" HeightRequest="230" HorizontalOptions="Center"
+                           SemanticProperties.Description="Código QR de la reserva" />
+                    <Label Text="{Binding Reserva.Codigo}" FontFamily="Poppins700" FontSize="26" TextColor="{StaticResource PrimaryStrong}"
+                           HorizontalTextAlignment="Center" CharacterSpacing="2" Margin="0,4,0,14" />
+
+                    <!-- Línea de corte del boleto -->
+                    <Grid ColumnDefinitions="Auto,*,Auto" HeightRequest="20">
+                        <Ellipse WidthRequest="20" HeightRequest="20" Fill="{StaticResource Fondo}" Margin="-10,0,0,0" />
+                        <Line Grid.Column="1" X1="0" Y1="10" X2="400" Y2="10" Stroke="{StaticResource Borde}" StrokeDashArray="4,4" StrokeThickness="1.5" />
+                        <Ellipse Grid.Column="2" WidthRequest="20" HeightRequest="20" Fill="{StaticResource Fondo}" Margin="0,0,-10,0" />
+                    </Grid>
+
+                    <VerticalStackLayout Padding="20,12,20,20" Spacing="12">
+                        <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                            <Image Source="ic_calendario.png" WidthRequest="18" HeightRequest="18" />
+                            <Label Grid.Column="1" Text="{Binding Reserva.FechaTexto}" FontFamily="OpenSansSemibold" FontSize="15" TextColor="{StaticResource Texto}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="10">
+                            <Image Source="ic_personas.png" WidthRequest="18" HeightRequest="18" />
+                            <Label Grid.Column="1" Text="{Binding Reserva.PersonasTexto}" FontSize="15" TextColor="{StaticResource Texto}" />
+                            <Label Grid.Column="2" Text="{Binding Reserva.TotalTexto}" FontFamily="Poppins700" FontSize="17" TextColor="{StaticResource Primary}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="22,*" ColumnSpacing="10" IsVisible="{Binding Reserva.TienePuntoEncuentro}">
+                            <Image Source="ic_ubicacion.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Start" />
+                            <Label Grid.Column="1" Text="{Binding Reserva.PuntoEncuentro}" FontSize="14" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Muestra este código en el punto de encuentro junto con tu cédula."
+                   Style="{StaticResource Atenuado}" HorizontalTextAlignment="Center" Margin="32,16" />
+
+            <!-- Final del flujo: siguiente paso claro -->
+            <VerticalStackLayout Padding="16,0,16,28" Spacing="10">
+                <Button Text="Ver mis reservas" Command="{Binding IrAMisReservasCommand}" ImageSource="ic_ticket_blanco.png" ContentLayout="Left,8" />
+                <Button Text="Seguir explorando" Command="{Binding IrAlCatalogoCommand}" Style="{StaticResource BotonSecundario}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<!-- Tokens de color de la web de Descubre EC (frontend/src/styles/base.css, paleta «Andes y Selva»). -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Marca -->
+    <Color x:Key="Primary">#0F766E</Color>
+    <Color x:Key="PrimaryHover">#115E59</Color>
+    <Color x:Key="PrimaryStrong">#0B4F4A</Color>
+    <Color x:Key="Primary50">#EFFAF8</Color>
+    <Color x:Key="Primary100">#D3F0EB</Color>
+    <Color x:Key="Secondary">#14B8A6</Color>
+    <Color x:Key="Cta">#F59E0B</Color>
+    <Color x:Key="CtaInk">#1C1917</Color>
+
+    <!-- Superficies y texto (contraste ≥ 4.5:1) -->
+    <Color x:Key="Fondo">#FAF7F2</Color>
+    <Color x:Key="Superficie">#FFFFFF</Color>
+    <Color x:Key="Superficie2">#F3EEE6</Color>
+    <Color x:Key="Texto">#1C2B2A</Color>
+    <Color x:Key="Texto2">#3D4D4B</Color>
+    <Color x:Key="Atenuado">#52615F</Color>
+    <Color x:Key="Borde">#E2DACE</Color>
+    <Color x:Key="BordeFuerte">#968A78</Color>
+
+    <!-- Estados -->
+    <Color x:Key="Exito">#15803D</Color>
+    <Color x:Key="ExitoFondo">#ECFDF3</Color>
+    <Color x:Key="Aviso">#B45309</Color>
+    <Color x:Key="AvisoFondo">#FFFBEB</Color>
+    <Color x:Key="Peligro">#B91C1C</Color>
+    <Color x:Key="PeligroFondo">#FEF2F2</Color>
+    <Color x:Key="Info">#0369A1</Color>
+    <Color x:Key="InfoFondo">#EFF8FF</Color>
+
+    <!-- Nombres que usa la plantilla de MAUI -->
+    <Color x:Key="PrimaryDark">#5EEAD4</Color>
+    <Color x:Key="PrimaryDarkText">#1C2B2A</Color>
+    <Color x:Key="Tertiary">#0B4F4A</Color>
+    <Color x:Key="White">White</Color>
+    <Color x:Key="Black">Black</Color>
+    <Color x:Key="Gray100">#E1E1E1</Color>
+    <Color x:Key="Gray200">#C8C8C8</Color>
+    <Color x:Key="Gray300">#ACACAC</Color>
+    <Color x:Key="Gray400">#919191</Color>
+    <Color x:Key="Gray500">#6E6E6E</Color>
+    <Color x:Key="Gray600">#404040</Color>
+    <Color x:Key="Gray900">#212121</Color>
+    <Color x:Key="Gray950">#141414</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}" />
+    <SolidColorBrush x:Key="FondoBrush" Color="{StaticResource Fondo}" />
+</ResourceDictionary>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SocioMobileApp.ViewModels"
+             xmlns:m="clr-namespace:SocioMobileApp.Models"
+             x:Class="SocioMobileApp.Views.MisReservasPage"
+             x:DataType="vm:MisReservasViewModel"
+             Title="Mis Reservas">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="BotonSalir" Text="Salir" Command="{Binding CerrarSesionCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}" Command="{Binding RefreshCommand}">
+        <CollectionView ItemsSource="{Binding Reservas}" SelectionMode="None">
+            <!-- Quién inició sesión y con qué rol -->
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="20,12,20,4" Spacing="2" IsVisible="{Binding TieneSesion}">
+                    <Label Text="{Binding NombreUsuario}" Style="{StaticResource Subtitulo}" />
+                    <Label Text="{Binding RolTexto}" Style="{StaticResource Atenuado}" />
+                    <Border Style="{StaticResource Tarjeta}" BackgroundColor="{StaticResource InfoFondo}" Stroke="Transparent" Padding="12" Margin="0,8,0,0"
+                            IsVisible="{Binding EsPersonal}">
+                        <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                            <Image Source="ic_info.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Start" />
+                            <Label Grid.Column="1" FontSize="13" TextColor="{StaticResource Info}"
+                                   Text="Aquí ves solo tus reservas personales. La gestión de todas las reservas está en el panel web." />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- Sin sesión, vacío o error: siempre con una acción -->
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32,48" Spacing="14" HorizontalOptions="Center">
+                    <ActivityIndicator IsRunning="{Binding Cargando}" IsVisible="{Binding Cargando}" WidthRequest="36" HeightRequest="36" />
+                    <Image Source="ic_vacio_gris.png" WidthRequest="48" HeightRequest="48" />
+                    <Label Text="{Binding MensajeVacio}" HorizontalTextAlignment="Center" FontSize="15" TextColor="{StaticResource Texto2}" />
+                    <Button Text="Iniciar sesión" Command="{Binding IniciarSesionCommand}" IsVisible="{Binding RequiereSesion}" WidthRequest="220" />
+                    <Button Text="Explorar atracciones" Command="{Binding ExplorarCommand}" IsVisible="{Binding TieneSesion}" WidthRequest="220" />
+                    <Button Text="Reintentar" Command="{Binding RefreshCommand}" IsVisible="{Binding TieneSesion}" Style="{StaticResource BotonSecundario}" WidthRequest="220" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:ReservaModel">
+                    <Border Margin="16,8" Style="{StaticResource Tarjeta}" Padding="0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding VerVoucherCommand, Source={RelativeSource AncestorType={x:Type vm:MisReservasViewModel}}, x:DataType=vm:MisReservasViewModel}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="76,*" ColumnSpacing="12" Padding="12">
+                                <Grid WidthRequest="76" HeightRequest="76" BackgroundColor="{StaticResource Primary50}">
+                                    <Grid.Clip><RoundRectangleGeometry CornerRadius="12" Rect="0,0,76,76" /></Grid.Clip>
+                                    <Image Source="ic_montana.png" WidthRequest="30" HeightRequest="30" Opacity="0.6" />
+                                    <Image Source="{Binding Foto}" Aspect="AspectFill" />
+                                </Grid>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Text="{Binding Codigo}" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Atenuado}" CharacterSpacing="1" />
+                                        <!-- Estado con color + texto (el color nunca es el único indicador) -->
+                                        <Border Grid.Column="1" Style="{StaticResource Chip}" Padding="8,2" BackgroundColor="{StaticResource ExitoFondo}">
+                                            <Label Text="{Binding EstadoTexto}" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Exito}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding EstadoClave}" Value="cancelada"><Setter Property="TextColor" Value="{StaticResource Peligro}" /></DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding EstadoClave}" Value="pendiente"><Setter Property="TextColor" Value="{StaticResource Aviso}" /></DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding EstadoClave}" Value="asistida"><Setter Property="TextColor" Value="{StaticResource Info}" /></DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding EstadoClave}" Value="cancelada"><Setter Property="BackgroundColor" Value="{StaticResource PeligroFondo}" /></DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding EstadoClave}" Value="pendiente"><Setter Property="BackgroundColor" Value="{StaticResource AvisoFondo}" /></DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding EstadoClave}" Value="asistida"><Setter Property="BackgroundColor" Value="{StaticResource InfoFondo}" /></DataTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </Grid>
+                                    <Label Text="{Binding Atraccion}" FontFamily="Poppins600" FontSize="16" TextColor="{StaticResource Texto}" MaxLines="2" LineBreakMode="TailTruncation" />
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Image Source="ic_calendario_gris.png" WidthRequest="14" HeightRequest="14" />
+                                        <Label Text="{Binding FechaTexto}" Style="{StaticResource Atenuado}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Grid>
+                            <BoxView HeightRequest="1" />
+                            <Grid ColumnDefinitions="*,Auto" Padding="12,10">
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Image Source="ic_personas_gris.png" WidthRequest="14" HeightRequest="14" />
+                                    <Label Text="{Binding PersonasTexto}" Style="{StaticResource Atenuado}" />
+                                </HorizontalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding TotalTexto}" FontFamily="Poppins700" FontSize="16" TextColor="{StaticResource Texto}" VerticalOptions="Center" />
+                            </Grid>
+                            <Label Text="{Binding MotivoSinCancelar}" IsVisible="{Binding TieneMotivoSinCancelar}" FontSize="12" TextColor="{StaticResource Aviso}" Padding="12,0,12,8" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Padding="12,0,12,12">
+                                <Button Text="Ver voucher" Style="{StaticResource BotonSuave}" ImageSource="ic_qr.png" ContentLayout="Left,6"
+                                        Command="{Binding VerVoucherCommand, Source={RelativeSource AncestorType={x:Type vm:MisReservasViewModel}}, x:DataType=vm:MisReservasViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                <Button Grid.Column="1" Text="Cancelar" Style="{StaticResource BotonPeligro}" IsVisible="{Binding PuedeCancelar}"
+                                        Command="{Binding CancelarCommand, Source={RelativeSource AncestorType={x:Type vm:MisReservasViewModel}}, x:DataType=vm:MisReservasViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="24" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

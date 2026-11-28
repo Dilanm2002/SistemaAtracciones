@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SocioMobileApp.ViewModels"
+             x:Class="SocioMobileApp.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Title="Iniciar sesión">
+    <ScrollView>
+        <VerticalStackLayout>
+            <!-- Marca -->
+            <VerticalStackLayout BackgroundColor="{StaticResource Primary}" Padding="24,12,24,56" Spacing="8">
+                <Border WidthRequest="60" HeightRequest="60" StrokeShape="RoundRectangle 18" StrokeThickness="0" BackgroundColor="White" HorizontalOptions="Start">
+                    <Image Source="ic_montana.png" WidthRequest="34" HeightRequest="34" />
+                </Border>
+                <Label Text="Bienvenido a Descubre EC" FontFamily="Poppins700" FontSize="25" TextColor="White" />
+                <Label Text="Usa la misma cuenta de la web para reservar y ver tus reservas." FontSize="14" TextColor="{StaticResource Primary100}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Tarjeta}" Margin="16,-36,16,0" Padding="20" Stroke="Transparent">
+                <Border.Shadow>
+                    <Shadow Brush="#1C2B2A" Offset="0,8" Radius="20" Opacity="0.12" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Correo" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Grid ColumnDefinitions="20,*" ColumnSpacing="10">
+                            <Image Source="ic_correo.png" WidthRequest="18" HeightRequest="18" />
+                            <Entry Grid.Column="1" Placeholder="nombre@correo.com" Text="{Binding Email}" Keyboard="Email" />
+                        </Grid>
+                    </Border>
+                    <Label Text="Contraseña" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Grid ColumnDefinitions="20,*" ColumnSpacing="10">
+                            <Image Source="ic_candado.png" WidthRequest="18" HeightRequest="18" />
+                            <Entry Grid.Column="1" Placeholder="Tu contraseña" Text="{Binding Password}" IsPassword="True"
+                                   ReturnType="Go" ReturnCommand="{Binding IniciarSesionCommand}" />
+                        </Grid>
+                    </Border>
+                    <Label Text="{Binding Error}" TextColor="{StaticResource Peligro}" FontSize="14" />
+                    <Grid>
+                        <Button Text="Iniciar sesión" Command="{Binding IniciarSesionCommand}" />
+                        <ActivityIndicator IsRunning="{Binding Cargando}" IsVisible="{Binding Cargando}" Color="White" WidthRequest="22" HeightRequest="22" HorizontalOptions="End" Margin="0,0,16,0" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Padding="16,24" Spacing="10">
+                <Label Text="¿Es tu primera vez?" HorizontalTextAlignment="Center" Style="{StaticResource Atenuado}" FontSize="14" />
+                <Button Text="Crear cuenta" Command="{Binding IrARegistroCommand}" Style="{StaticResource BotonSecundario}" />
+                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" Margin="0,8,0,0">
+                    <Image Source="ic_escudo.png" WidthRequest="14" HeightRequest="14" />
+                    <Label Text="Tu sesión se guarda cifrada en este teléfono." Style="{StaticResource Atenuado}" FontSize="12" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

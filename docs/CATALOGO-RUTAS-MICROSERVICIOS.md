@@ -19,7 +19,7 @@ Las versiones 2.1.0 a 2.9.0 están en el `CHANGELOG.md` pero no se etiquetaron; 
 Todo entra por un único gateway público:
 
 ```
-https://descubre-gateway.livelymoss-5ea81cc6.chilecentral.azurecontainerapps.io
+https://descubre-gateway.lemonrock-d96f5081.chilecentral.azurecontainerapps.io
 ```
 
 | Prefijo en el gateway | Va a | Para quién |
