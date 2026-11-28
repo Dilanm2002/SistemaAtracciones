@@ -18,6 +18,8 @@ las rutas `/api/v3` de Booking: exigen la `X-API-Key` del socio y esa llave no p
 | Función | Método + ruta | Body / query | Respuesta |
 |---|---|---|---|
 | Iniciar sesión | `POST {AuthUrl}auth/login` | `{ email, password }` | `{ access_token, token_type: "Bearer", expires_at, user }` |
+| Crear cuenta | `POST {AuthUrl}auth/register` | `{ nombre, apellido, documento, email, telefono, password }` | igual que el login |
+| Vincular con Booking | `PUT {BffUrl}turistas/mi-cuenta` + `Authorization: Bearer` | `{ nombres, apellidos, documento, telefono }` | turista en ms-identity |
 | Listar catálogo | `GET {BffUrl}atracciones?limit=100` | — | `{ data: [...], metadata }` |
 | Detalle | `GET {BffUrl}atracciones/{id}` | — | objeto atracción |
 | Disponibilidad (turnos y cupos) | `GET {BffUrl}atracciones/{id}/availability?date=AAAA-MM-DD` | `date` | `{ date, available_spots, slots: [{ time, capacity, available }], unavailable_reason? }` |
@@ -29,8 +31,14 @@ las rutas `/api/v3` de Booking: exigen la `X-API-Key` del socio y esa llave no p
 
 ## Pantallas (navegación con Shell, sin TabBar)
 
-Catálogo → Detalle (fecha, turnos con aforo, entradas por edad, titular, **Reservar**) → Voucher QR.
-«Mis Reservas» desde la barra superior; el inicio de sesión aparece solo cuando hace falta.
+Inicio (logo) → **Iniciar sesión** o **Crear cuenta** → Catálogo (buscador: destino, fecha y personas) →
+Detalle (fecha, turnos con aforo, entradas por edad, titular, **Reservar**) → Voucher QR.
+«Mis Reservas» desde la barra superior. Sin sesión, la app siempre entra por el inicio de sesión.
+
+## Roles
+
+La app es **solo para el turista** (guía RDA3 §1.1 y §10): no hay consola de administración. Un ADMIN u
+OPERADOR puede iniciar sesión y reservar como cliente; la app le indica que la gestión está en el panel web.
 
 ## Reglas cumplidas
 
