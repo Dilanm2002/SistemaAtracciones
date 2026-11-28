@@ -20,6 +20,8 @@ public class DialogoPage : ContentPage
     public DialogoPage(string titulo, string mensaje, string aceptar, string? cancelar, TipoDialogo tipo)
     {
         BackgroundColor = Colors.Transparent;
+        // Ocupa toda la pantalla (también la franja de la barra de gestos): nada de la página de atrás se asoma
+        SafeAreaEdges = SafeAreaEdges.None;
         Shell.SetPresentationMode(this, PresentationMode.ModalNotAnimated);
 
         Color Recurso(string clave) => (Color)Application.Current!.Resources[clave];
@@ -64,7 +66,7 @@ public class DialogoPage : ContentPage
             Text = mensaje, FontSize = 15, LineHeight = 1.35, TextColor = Recurso("Texto2"), Padding = new Thickness(22, 16, 22, 20),
         };
 
-        var pie = new Grid { ColumnSpacing = 10, Padding = new Thickness(22, 14, 22, 26), BackgroundColor = Recurso("Fondo") };
+        var pie = new Grid { ColumnSpacing = 10, Padding = new Thickness(22, 14, 22, 40), BackgroundColor = Recurso("Fondo") };
         var botonAceptar = new Button
         {
             Text = aceptar,
@@ -110,7 +112,7 @@ public class DialogoPage : ContentPage
         };
         SemanticProperties.SetHeadingLevel(cabeza, SemanticHeadingLevel.Level1);
 
-        Content = new Grid { Children = { _fondo, _hoja } };
+        Content = new Grid { SafeAreaEdges = SafeAreaEdges.None, Children = { _fondo, _hoja } };
     }
 
     protected override async void OnAppearing()

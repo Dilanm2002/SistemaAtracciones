@@ -44,6 +44,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<CatalogoPage>();
         builder.Services.AddTransient<DetalleViewModel>();
         builder.Services.AddTransient<DetallePage>();
+        builder.Services.AddTransient<InicioPage>();
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<RegistroViewModel>();

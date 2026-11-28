@@ -29,7 +29,7 @@ public partial class LoginViewModel(ApiService api) : ObservableObject
         {
             await api.IniciarSesionAsync(Email.Trim(), Password);
             Password = null;
-            await Shell.Current.GoToAsync("..");
+            await AppShell.IrAlCatalogoAsync(); // ya autenticado: al catálogo (el login no queda en el historial)
         }
         catch (ApiException e)
         {

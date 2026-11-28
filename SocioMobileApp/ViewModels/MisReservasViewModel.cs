@@ -115,7 +115,7 @@ public partial class MisReservasViewModel(ApiService api, SesionService sesion) 
     }
 
     [RelayCommand]
-    private Task IniciarSesionAsync() => Shell.Current.GoToAsync("login");
+    private Task IniciarSesionAsync() => AppShell.IrAlAccesoAsync();
 
     [RelayCommand]
     private Task ExplorarAsync() => Shell.Current.GoToAsync("//catalogo");
@@ -132,6 +132,7 @@ public partial class MisReservasViewModel(ApiService api, SesionService sesion) 
         RolTexto = null;
         EsPersonal = false;
         MensajeVacio = "Inicia sesión para ver tus reservas.";
+        await AppShell.IrAlAccesoAsync(); // sin sesión, la app vuelve al inicio de sesión
     }
 
     [RelayCommand]

@@ -248,7 +248,7 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
     }
 
     [RelayCommand]
-    private Task IniciarSesionAsync() => Shell.Current.GoToAsync("login");
+    private Task IniciarSesionAsync() => AppShell.IrAlAccesoAsync();
 
     [RelayCommand(AllowConcurrentExecutions = false)] // el botón se deshabilita mientras se envía: no hay doble toque
     private async Task ReservarAsync()
@@ -258,7 +258,7 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
         if (!HaySesion || await _sesion.ObtenerAsync() is null)
         {
             HaySesion = false;
-            await Shell.Current.GoToAsync("login");
+            await AppShell.IrAlAccesoAsync();
             return;
         }
         if (Validar() is string problema) { Error = problema; return; }

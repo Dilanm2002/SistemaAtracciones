@@ -9,10 +9,19 @@
         <VerticalStackLayout>
             <!-- Marca -->
             <VerticalStackLayout BackgroundColor="{StaticResource Primary}" Padding="24,12,24,56" Spacing="8">
-                <Border WidthRequest="60" HeightRequest="60" StrokeShape="RoundRectangle 18" StrokeThickness="0" BackgroundColor="White" HorizontalOptions="Start">
-                    <Image Source="ic_montana.png" WidthRequest="34" HeightRequest="34" />
-                </Border>
-                <Label Text="Bienvenido a Descubre EC" FontFamily="Poppins700" FontSize="25" TextColor="White" />
+                <!-- Logo del sistema (el mismo de la web: favicon.svg) -->
+                <HorizontalStackLayout Spacing="12" Margin="0,24,0,8">
+                    <Image Source="logo_descubre.png" WidthRequest="52" HeightRequest="52" SemanticProperties.Description="Logo de Descubre EC" />
+                    <Label VerticalOptions="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Descubre" FontFamily="Poppins600" FontSize="24" TextColor="White" />
+                                <Span Text="EC" FontFamily="Poppins700" FontSize="24" TextColor="{StaticResource Cta}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </HorizontalStackLayout>
+                <Label Text="Inicia sesión para continuar" FontFamily="Poppins700" FontSize="25" TextColor="White" />
                 <Label Text="Usa la misma cuenta de la web para reservar y ver tus reservas." FontSize="14" TextColor="{StaticResource Primary100}" />
             </VerticalStackLayout>
 
