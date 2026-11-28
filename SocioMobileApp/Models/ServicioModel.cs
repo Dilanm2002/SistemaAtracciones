@@ -48,6 +48,12 @@ public class ServicioModel
 
     public bool TieneFoto => FotoPrincipal is not null;
 
+    /// <summary>Foto para tarjetas del catálogo (WebP de 480 px).</summary>
+    public string? FotoTarjeta => JsonCampos.FotoAncho(FotoPrincipal, 480);
+
+    /// <summary>Foto grande del detalle (WebP de 960 px).</summary>
+    public string? FotoGrande => JsonCampos.FotoAncho(FotoPrincipal, 960);
+
     public string? PuntoEncuentro => JsonCampos.Texto(Campos, "meeting_point", "punto_encuentro");
 
     public bool TienePuntoEncuentro => !string.IsNullOrWhiteSpace(PuntoEncuentro);

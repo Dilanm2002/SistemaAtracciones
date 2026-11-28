@@ -110,7 +110,7 @@
                     <ActivityIndicator IsRunning="{Binding Cargando}" IsVisible="{Binding Cargando}" WidthRequest="36" HeightRequest="36" />
                     <Image Source="ic_sinred_gris.png" WidthRequest="44" HeightRequest="44" IsVisible="{Binding HayError}" />
                     <Label Text="{Binding MensajeVacio}" HorizontalTextAlignment="Center" FontSize="15" TextColor="{StaticResource Texto2}" />
-                    <Button Text="Reintentar" Command="{Binding RefreshCatalogoCommand}" HorizontalOptions="Center" WidthRequest="200"
+                    <Button Text="Reintentar" Command="{Binding RefreshCatalogoCommand}" HorizontalOptions="Center" WidthRequest="200" IsVisible="{Binding NoCargando}"
                             ImageSource="ic_recargar_blanco.png" ContentLayout="Left,8" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
@@ -126,7 +126,7 @@
                             <Grid BackgroundColor="{StaticResource Primary50}">
                                 <Image Source="ic_montana.png" WidthRequest="44" HeightRequest="44" Opacity="0.6" />
                             </Grid>
-                            <Image Source="{Binding FotoPrincipal}" Aspect="AspectFill" HeightRequest="180"
+                            <Image Source="{Binding FotoTarjeta}" Aspect="AspectFill" HeightRequest="180"
                                    SemanticProperties.Description="{Binding Titulo}" />
                             <!-- Insignias -->
                             <HorizontalStackLayout Spacing="6" Margin="12" VerticalOptions="Start">

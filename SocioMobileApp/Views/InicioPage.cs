@@ -40,12 +40,17 @@ public class InicioPage : ContentPage
         };
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
         if (_decidido) return;
         _decidido = true;
-        var s = await _sesion.ObtenerAsync();
-        await (s is null ? AppShell.IrAlAccesoAsync() : AppShell.IrAlCatalogoAsync());
+        // Navegar dentro de OnAppearing de la primera página deja la ventana en negro en Android:
+        // se espera a que la ventana termine de dibujarse (el logo se ve un instante) y recién se decide.
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(600), async () =>
+        {
+            var s = await _sesion.ObtenerAsync();
+            await (s is null ? AppShell.IrAlAccesoAsync() : AppShell.IrAlCatalogoAsync());
+        });
     }
 }

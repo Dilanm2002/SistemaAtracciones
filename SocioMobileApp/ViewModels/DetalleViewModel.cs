@@ -9,19 +9,17 @@ using SocioMobileApp.Services;
 
 namespace SocioMobileApp.ViewModels;
 
-public record MetodoPago(string Clave, string Nombre)
-{
-    public override string ToString() => Nombre;
-}
-
 /// <summary>
-/// Detalle y reserva de una atracción: fecha → turnos con aforo → entradas por edad → datos del titular → Reservar.
+/// Detalle y reserva de una atracción, con lo mismo que el checkout de la web (Checkout.jsx):
+/// fecha → turno con aforo → personas (incluidos infantes) → titular y notas → forma de pago → política → Reservar.
 /// Una sola reserva atómica por intento, con su Idempotency-Key (se reutiliza en los reintentos).
 /// </summary>
 public partial class DetalleViewModel : ObservableObject, IQueryAttributable
 {
     private static readonly Regex ReTelefono = new(@"^(09\d{8}|0[2-7]\d{7}|\+[1-9]\d{7,14})$");
     private static readonly Regex ReNombre = new(@"^\S+(\s+\S+)+$");
+    private static readonly Regex ReNombreTarjeta = new(@"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{3,}$");
+    private const int MaxNotas = 500; // LIMITES.notas de la web
 
     private readonly ApiService _api;
     private readonly SesionService _sesion;
@@ -36,23 +34,28 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
         _api = api;
         _sesion = sesion;
         Categorias.CollectionChanged += (_, _) => ActualizarTotal();
+        ElegirMetodo(MetodosPago[0]); // como la web: la tarjeta viene seleccionada
     }
 
     public ObservableCollection<TurnoModel> Turnos { get; } = new();
     public ObservableCollection<TicketCategoria> Categorias { get; } = new();
 
-    /// <summary>Solo métodos sin datos de tarjeta: la app nunca maneja números de tarjeta.</summary>
-    public IReadOnlyList<MetodoPago> MetodosPago { get; } =
-        [new("EN_SITIO", "Pago en el punto de encuentro"), new("TRANSFERENCIA", "Transferencia bancaria")];
+    /// <summary>Las tres formas de pago de la web: tarjeta, transferencia y en sitio.</summary>
+    public IReadOnlyList<MetodoPago> MetodosPago { get; } = MetodoPago.Todos();
 
     [ObservableProperty] private ServicioModel? servicio;
     [ObservableProperty] private DateTime fechaMinima = DateTime.Today;
+
     /// <summary>Empieza en mañana: a la hora en que se abre la app, hoy suele no tener salidas pendientes.</summary>
-    [ObservableProperty] private DateTime? fecha = DateTime.Today.AddDays(1);
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PoliticaTexto))]
+    private DateTime? fecha = DateTime.Today.AddDays(1);
+
     [ObservableProperty] private bool cargandoTurnos;
     [ObservableProperty] private string? mensajeTurnos;
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ResumenSeleccion))]
+    [NotifyPropertyChangedFor(nameof(ResumenSeleccion), nameof(PoliticaTexto))]
     private TurnoModel? turnoSeleccionado;
 
     [ObservableProperty]
@@ -61,25 +64,79 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
 
     [ObservableProperty] private bool hayTurnos;
     [ObservableProperty] private string? avisoPersonal;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SinSesion))]
     private bool haySesion;
+
+    // ── Titular y notas ──
     [ObservableProperty] private string? nombre;
     [ObservableProperty] private string? telefono;
     [ObservableProperty] private string? documento;
     [ObservableProperty] private string? email;
-    [ObservableProperty] private MetodoPago? metodoPago;
+    [ObservableProperty] private string? notas;
+
+    // ── Forma de pago ──
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EsTarjeta), nameof(EsTransferencia), nameof(TextoBoton), nameof(IconoBoton))]
+    private MetodoPago? metodoPago;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TarjetaNumeroVisible), nameof(TarjetaMarca))]
+    private string? numeroTarjeta;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TarjetaVenceVisible))]
+    private string? venceTarjeta;
+
+    [ObservableProperty] private string? cvv;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TarjetaTitularVisible))]
+    private string? titularTarjeta;
+
+    [ObservableProperty] private bool aceptaPolitica;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TieneError))]
     private string? error;
 
-    public bool TieneError => !string.IsNullOrEmpty(Error);
-    [ObservableProperty] private bool enviando;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TextoBoton))]
+    private bool enviando;
 
+    public bool TieneError => !string.IsNullOrEmpty(Error);
     public bool TienePrecio => Servicio?.Precio is not null;
     public bool SinPrecio => !TienePrecio;
     public bool SinSesion => !HaySesion;
     public bool TieneAvisoPersonal => !string.IsNullOrEmpty(AvisoPersonal);
+    public bool EsTarjeta => MetodoPago?.Clave == "TARJETA";
+    public bool EsTransferencia => MetodoPago?.Clave == "TRANSFERENCIA";
+
+    // Vista previa de la tarjeta (como TarjetaVisual.jsx)
+    public string TarjetaNumeroVisible => Tarjeta.Visible(NumeroTarjeta);
+    public string TarjetaMarca => Tarjeta.NombreMarca(Tarjeta.Marca(NumeroTarjeta));
+    public string TarjetaTitularVisible => string.IsNullOrWhiteSpace(TitularTarjeta) ? "NOMBRE APELLIDO" : TitularTarjeta.Trim().ToUpperInvariant();
+    public string TarjetaVenceVisible => string.IsNullOrWhiteSpace(VenceTarjeta) ? "MM/AA" : Tarjeta.FormatearVence(VenceTarjeta);
+
+    /// <summary>Mismo texto del botón que la web: «Pagar US$ X» con tarjeta, «Confirmar reserva» en los demás.</summary>
+    public string TextoBoton => Enviando ? "Procesando…" : EsTarjeta ? $"Pagar {TotalTexto}" : "Reservar";
+    public string IconoBoton => EsTarjeta ? "ic_candado_oscuro.png" : "ic_ticket_oscuro.png";
+
+    /// <summary>La política de cancelación del checkout de la web.</summary>
+    public string PoliticaTexto => MenosDe24h
+        ? "Reserva para dentro de menos de 24 h: no podrás cancelarla."
+        : "Cancelación con reembolso del 100 % hasta 24 h antes de la salida; después ya no se puede cancelar.";
+
+    private bool MenosDe24h
+    {
+        get
+        {
+            if (Fecha is not DateTime d || TurnoSeleccionado is null || !TimeSpan.TryParse(TurnoSeleccionado.Hora, out var h)) return false;
+            var salida = new DateTimeOffset(d.Date + h, ApiConfig.ZonaEcuador);
+            return (salida - DateTimeOffset.UtcNow).TotalHours < ApiConfig.HorasMinimasCancelacion;
+        }
+    }
 
     /// <summary>Lo que se está por reservar, siempre visible en la barra inferior.</summary>
     public string ResumenSeleccion
@@ -93,6 +150,10 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
     }
 
     partial void OnAvisoPersonalChanged(string? value) => OnPropertyChanged(nameof(TieneAvisoPersonal));
+
+    // No se reformatea el texto MIENTRAS se escribe: en Android cambiar el largo del texto bajo el cursor cierra la app
+    // («end should be < than charSequence length»). El formato se ve en la vista previa de la tarjeta y la
+    // validación y el envío trabajan solo con los dígitos.
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
@@ -119,6 +180,8 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
         if (s.PrecioNino is double n) lista.Add(new() { Clave = "children", Nombre = "Niños", Precio = n });
         if (s.PrecioTerceraEdad is double t) lista.Add(new() { Clave = "seniors", Nombre = "Tercera edad", Precio = t });
         if (s.PrecioEstudiante is double e) lista.Add(new() { Clave = "students", Nombre = "Estudiantes", Precio = e });
+        // Infantes (0–4 años): gratis pero ocupan cupo, como en la web y el contrato con Booking
+        lista.Add(new() { Clave = "infants", Nombre = "Infantes", Precio = 0, Nota = "0–4 años, ocupan cupo" });
         foreach (var c in lista) { c.PropertyChanged += OnCantidadCambio; Categorias.Add(c); }
         ActualizarTotal();
     }
@@ -136,6 +199,7 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
     {
         TotalTexto = JsonCampos.Dinero(Categorias.Sum(c => c.Subtotal));
         OnPropertyChanged(nameof(ResumenSeleccion));
+        OnPropertyChanged(nameof(TextoBoton));
     }
 
     private void RenovarClave() => _idempotencyKey = Guid.NewGuid().ToString();
@@ -156,7 +220,6 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
             Documento ??= s.Documento;
             Email ??= s.Email;
         }
-        MetodoPago ??= MetodosPago[0];
         FechaMinima = DateTime.Today;
         if (Fecha is null || Fecha < DateTime.Today) Fecha = DateTime.Today;
 
@@ -227,6 +290,15 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
     }
 
     [RelayCommand]
+    private void ElegirMetodo(MetodoPago? metodo)
+    {
+        if (metodo is null) return;
+        foreach (var m in MetodosPago) m.Seleccionado = ReferenceEquals(m, metodo);
+        MetodoPago = metodo;
+        Error = null;
+    }
+
+    [RelayCommand]
     private void Incrementar(TicketCategoria? c)
     {
         if (c is null) return;
@@ -264,6 +336,7 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
         if (Validar() is string problema) { Error = problema; return; }
 
         var turno = TurnoSeleccionado!;
+        var metodo = MetodoPago!.Clave;
         var payload = new Dictionary<string, object>
         {
             ["date"] = Fecha!.Value.ToString("yyyy-MM-dd"),
@@ -273,15 +346,31 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
             ["customer_email"] = Email!.Trim(),
             ["customer_phone"] = Telefono!.Replace(" ", ""),
             ["customer_document"] = Documento!.Trim().ToUpperInvariant(),
-            ["payment_method"] = (MetodoPago ?? MetodosPago[0]).Clave,
+            ["payment_method"] = metodo,
         };
         foreach (var c in Categorias.Where(c => c.Clave != "adults" && c.Cantidad > 0)) payload[c.Clave] = c.Cantidad;
+        if (!string.IsNullOrWhiteSpace(Notas)) payload["notes"] = Notas.Trim();
+        if (metodo == "TARJETA")
+        {
+            // Igual que la web: nunca el número completo ni el CVV (PCI-DSS)
+            var d = Tarjeta.Digitos(NumeroTarjeta);
+            var partes = Tarjeta.FormatearVence(VenceTarjeta).Split('/');
+            payload["card"] = new Dictionary<string, object>
+            {
+                ["brand"] = Tarjeta.Marca(NumeroTarjeta),
+                ["last4"] = d[^4..],
+                ["holder"] = TitularTarjeta!.Trim(),
+                ["exp_month"] = int.Parse(partes[0]),
+                ["exp_year"] = 2000 + int.Parse(partes[1]),
+            };
+        }
 
         Enviando = true;
         try
         {
             var reserva = await _api.CrearReservaAsync(Servicio.Id, payload, _idempotencyKey);
             RenovarClave();
+            Cvv = null; // no se conserva el CVV en memoria
             await Shell.Current.GoToAsync("voucher", new Dictionary<string, object> { ["reserva"] = reserva, ["nueva"] = true });
         }
         catch (ApiException e) when (e.SinSesion)
@@ -311,6 +400,16 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
         if (string.IsNullOrWhiteSpace(Telefono) || !ReTelefono.IsMatch(Telefono.Replace(" ", ""))) return "Escribe un celular válido (09XXXXXXXX).";
         if (string.IsNullOrWhiteSpace(Documento)) return "Escribe la cédula o pasaporte del titular: se valida en el punto de encuentro.";
         if (string.IsNullOrWhiteSpace(Email)) return "Falta el correo del titular.";
+        if ((Notas?.Length ?? 0) > MaxNotas) return $"Las notas no pueden superar {MaxNotas} caracteres.";
+        if (MetodoPago is null) return "Elige cómo pagar.";
+        if (EsTarjeta)
+        {
+            if (!Tarjeta.Luhn(NumeroTarjeta)) return "El número de tarjeta no es válido. Revisa los dígitos.";
+            if (Tarjeta.ValidarVence(Tarjeta.FormatearVence(VenceTarjeta)) is string venc) return venc;
+            if (!Regex.IsMatch((Cvv ?? "").Trim(), @"^\d{3,4}$")) return "El CVV son 3 o 4 dígitos al reverso de la tarjeta.";
+            if (string.IsNullOrWhiteSpace(TitularTarjeta) || !ReNombreTarjeta.IsMatch(TitularTarjeta.Trim())) return "Escribe el nombre como aparece en la tarjeta (solo letras).";
+        }
+        if (!AceptaPolitica) return "Acepta la política de cancelación para continuar.";
         return null;
     }
 }

@@ -18,11 +18,20 @@ public partial class CatalogoViewModel(ApiService api, SesionService sesion) : O
     private IDispatcherTimer? _sondeo;
     private bool _enCurso;
     private List<ServicioModel> _todos = [];
+    private string? _firma;
+
+    /// <summary>Huella del catálogo recibido (todos sus campos): si no cambia, no se toca la lista en pantalla.</summary>
+    private static string Firma(List<ServicioModel> lista) =>
+        string.Join("|", lista.Select(s => System.Text.Json.JsonSerializer.Serialize(s.Campos)));
 
     public ObservableCollection<ServicioModel> Servicios { get; } = new();
 
     [ObservableProperty] private bool isRefreshing;
-    [ObservableProperty] private bool cargando = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NoCargando))]
+    private bool cargando = true;
+
+    public bool NoCargando => !Cargando;
     [ObservableProperty] private bool hayError;
     [ObservableProperty] private string mensajeVacio = "Cargando atracciones…";
     [ObservableProperty] private string saludo = "Descubre el Ecuador";
@@ -80,8 +89,13 @@ public partial class CatalogoViewModel(ApiService api, SesionService sesion) : O
         if (!silencioso && _todos.Count == 0) { Cargando = true; HayError = false; MensajeVacio = "Cargando atracciones…"; }
         try
         {
-            _todos = await api.GetCatalogoAsync();
+            var nuevos = await api.GetCatalogoAsync();
             HayError = false;
+            // El sondeo solo redibuja si algo cambió: así las tarjetas (y sus fotos) no se vuelven a cargar cada 12 s
+            var firma = Firma(nuevos);
+            if (firma == _firma && Servicios.Count > 0) return;
+            _firma = firma;
+            _todos = nuevos;
             ActualizarDestinos();
             Filtrar();
         }

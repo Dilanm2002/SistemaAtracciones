@@ -13,7 +13,7 @@
                 <!-- Foto (o marcador si no hay) -->
                 <Grid HeightRequest="260" BackgroundColor="{StaticResource Primary50}">
                     <Image Source="ic_montana.png" WidthRequest="56" HeightRequest="56" Opacity="0.6" />
-                    <Image Source="{Binding Servicio.FotoPrincipal}" Aspect="AspectFill"
+                    <Image Source="{Binding Servicio.FotoGrande}" Aspect="AspectFill"
                            SemanticProperties.Description="{Binding Servicio.Titulo}" />
                 </Grid>
 
@@ -186,12 +186,12 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- 4. Titular -->
+                    <!-- 4. Titular y notas (como el paso 1 del checkout de la web) -->
                     <Border Style="{StaticResource Tarjeta}">
                         <VerticalStackLayout Spacing="10">
                             <HorizontalStackLayout Spacing="8">
                                 <Image Source="ic_cedula.png" WidthRequest="20" HeightRequest="20" />
-                                <Label Text="4. Titular y pago" Style="{StaticResource Seccion}" />
+                                <Label Text="4. Titular de la reserva" Style="{StaticResource Seccion}" />
                             </HorizontalStackLayout>
                             <VerticalStackLayout IsVisible="{Binding SinSesion}" Spacing="10">
                                 <Label Text="Inicia sesión con tu cuenta de Descubre EC para reservar. Tus datos se completan solos." FontSize="14" />
@@ -220,15 +220,153 @@
                                 <Border Style="{StaticResource Campo}">
                                     <Entry Text="{Binding Email}" Keyboard="Email" />
                                 </Border>
-                                <Label Text="Forma de pago" Style="{StaticResource Etiqueta}" />
-                                <Border Style="{StaticResource Campo}">
-                                    <Picker ItemsSource="{Binding MetodosPago}" SelectedItem="{Binding MetodoPago}" ItemDisplayBinding="{Binding Nombre, x:DataType=vm:MetodoPago}" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Image Source="ic_nota_gris.png" WidthRequest="14" HeightRequest="14" />
+                                    <Label Text="Notas para el operador (opcional)" Style="{StaticResource Etiqueta}" />
+                                </HorizontalStackLayout>
+                                <Border Style="{StaticResource Campo}" Padding="12,4">
+                                    <Editor Text="{Binding Notas}" Placeholder="Alergias, movilidad reducida, hotel de recogida…" MaxLength="500"
+                                            AutoSize="TextChanges" MinimumHeightRequest="80" FontSize="15" TextColor="{StaticResource Texto}" BackgroundColor="Transparent" />
                                 </Border>
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
 
-                    <Label Text="Cancelación con reembolso del 100 % hasta 24 h antes de la salida." Style="{StaticResource Atenuado}" HorizontalTextAlignment="Center" Margin="12,0" />
+                    <!-- 5. Forma de pago: las mismas tres opciones del checkout de la web -->
+                    <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding HaySesion}">
+                        <VerticalStackLayout Spacing="10">
+                            <HorizontalStackLayout Spacing="8">
+                                <Image Source="ic_tarjeta.png" WidthRequest="20" HeightRequest="20" />
+                                <Label Text="5. Forma de pago" Style="{StaticResource Seccion}" />
+                            </HorizontalStackLayout>
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding MetodosPago}" Spacing="8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="m:MetodoPago">
+                                        <Border Padding="14,12" StrokeThickness="1.5" Stroke="{StaticResource Borde}" BackgroundColor="White"
+                                                SemanticProperties.Description="{Binding Nombre}">
+                                            <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ElegirMetodoCommand, Source={RelativeSource AncestorType={x:Type vm:DetalleViewModel}}, x:DataType=vm:DetalleViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Grid ColumnDefinitions="24,*,26" ColumnSpacing="12">
+                                                <Grid WidthRequest="22" HeightRequest="22" VerticalOptions="Start" Margin="0,2,0,0">
+                                                    <Ellipse Stroke="{StaticResource BordeFuerte}" StrokeThickness="2" Fill="White">
+                                                        <Ellipse.Triggers>
+                                                            <DataTrigger TargetType="Ellipse" Binding="{Binding Seleccionado}" Value="True">
+                                                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                            </DataTrigger>
+                                                        </Ellipse.Triggers>
+                                                    </Ellipse>
+                                                    <Ellipse WidthRequest="11" HeightRequest="11" Fill="{StaticResource Primary}" IsVisible="{Binding Seleccionado}" />
+                                                </Grid>
+                                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                    <Label Text="{Binding Nombre}" FontFamily="OpenSansSemibold" FontSize="15" TextColor="{StaticResource Texto}" />
+                                                    <Label Text="{Binding Descripcion}" Style="{StaticResource Atenuado}" />
+                                                </VerticalStackLayout>
+                                                <Image Grid.Column="2" Source="{Binding Icono}" WidthRequest="22" HeightRequest="22" VerticalOptions="Start" />
+                                            </Grid>
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                                                    <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary50}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <!-- Tarjeta: vista previa (TarjetaVisual.jsx) y campos -->
+                            <VerticalStackLayout IsVisible="{Binding EsTarjeta}" Spacing="10" Margin="0,6,0,0">
+                                <Border StrokeThickness="0" Padding="20" HeightRequest="190" Margin="8,0">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#0F766E" Offset="0" />
+                                            <GradientStop Color="#0B3B36" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow><Shadow Brush="#0B3B36" Offset="0,8" Radius="18" Opacity="0.3" /></Border.Shadow>
+                                    <Grid RowDefinitions="Auto,*,Auto">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Border WidthRequest="40" HeightRequest="30" StrokeThickness="0" BackgroundColor="#E8C66A" HorizontalOptions="Start">
+                                                <Border.StrokeShape><RoundRectangle CornerRadius="6" /></Border.StrokeShape>
+                                            </Border>
+                                            <Label Grid.Column="1" Text="{Binding TarjetaMarca}" FontFamily="Poppins700" FontSize="16" TextColor="White" />
+                                        </Grid>
+                                        <Label Grid.Row="1" Text="{Binding TarjetaNumeroVisible}" FontFamily="Poppins600" FontSize="20" TextColor="White"
+                                               CharacterSpacing="1.5" VerticalOptions="Center" />
+                                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <VerticalStackLayout>
+                                                <Label Text="TITULAR" FontSize="10" TextColor="{StaticResource Primary100}" CharacterSpacing="1" />
+                                                <Label Text="{Binding TarjetaTitularVisible}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="White" LineBreakMode="TailTruncation" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1">
+                                                <Label Text="VENCE" FontSize="10" TextColor="{StaticResource Primary100}" CharacterSpacing="1" />
+                                                <Label Text="{Binding TarjetaVenceVisible}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="White" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                                <Label Text="Número de tarjeta" Style="{StaticResource Etiqueta}" />
+                                <Border Style="{StaticResource Campo}">
+                                    <Entry Text="{Binding NumeroTarjeta}" Placeholder="4111 1111 1111 1111" Keyboard="Telephone" MaxLength="23" />
+                                </Border>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label Text="Vencimiento" Style="{StaticResource Etiqueta}" />
+                                        <Border Style="{StaticResource Campo}">
+                                            <Entry Text="{Binding VenceTarjeta}" Placeholder="MM/AA" Keyboard="Text" MaxLength="5" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                        <Label Text="CVV" Style="{StaticResource Etiqueta}" />
+                                        <Border Style="{StaticResource Campo}">
+                                            <Entry Text="{Binding Cvv}" Placeholder="123" Keyboard="Numeric" MaxLength="4" IsPassword="True" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Label Text="Titular de la tarjeta" Style="{StaticResource Etiqueta}" />
+                                <Border Style="{StaticResource Campo}">
+                                    <Entry Text="{Binding TitularTarjeta}" Placeholder="Como aparece en la tarjeta" />
+                                </Border>
+                                <Grid ColumnDefinitions="16,*" ColumnSpacing="6">
+                                    <Image Source="ic_candado.png" WidthRequest="13" HeightRequest="13" VerticalOptions="Start" Margin="0,2,0,0" />
+                                    <Label Grid.Column="1" Text="Pago simulado para el prototipo: no se realizan cargos reales. Prueba con 4111 1111 1111 1111."
+                                           Style="{StaticResource Atenuado}" FontSize="12" />
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <!-- Transferencia: los mismos datos que muestra la web -->
+                            <Border IsVisible="{Binding EsTransferencia}" Padding="14" BackgroundColor="{StaticResource InfoFondo}" StrokeThickness="0" Margin="0,4,0,0">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                                <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                                    <Image Source="ic_banco.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Start" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                        <Label Text="Datos para la transferencia" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Info}" />
+                                        <Label FontSize="14" TextColor="{StaticResource Texto2}"
+                                               Text="Banco Pichincha · Cuenta corriente 2201234567 · Descubre EC S.A. · RUC 1799999999001. Envía el comprobante a pagos@descubre-ec.com con tu código de reserva." />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <!-- Política de cancelación (obligatoria, como en la web) -->
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" Margin="0,6,0,0">
+                                <CheckBox IsChecked="{Binding AceptaPolitica}" VerticalOptions="Start" />
+                                <Label Grid.Column="1" FontSize="14" VerticalOptions="Center">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Acepto la política de cancelación (" />
+                                            <Span Text="{Binding PoliticaTexto}" />
+                                            <Span Text=") y los términos del servicio." />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
@@ -246,8 +384,8 @@
                         <Label Text="{Binding TotalTexto}" FontFamily="Poppins700" FontSize="22" TextColor="{StaticResource Texto}" />
                     </VerticalStackLayout>
                     <Grid Grid.Column="1">
-                        <Button Text="Reservar" Command="{Binding ReservarCommand}" Style="{StaticResource BotonCta}" WidthRequest="150"
-                                ImageSource="ic_ticket_oscuro.png" ContentLayout="Left,8" />
+                        <Button Text="{Binding TextoBoton}" Command="{Binding ReservarCommand}" Style="{StaticResource BotonCta}" MinimumWidthRequest="150"
+                                ImageSource="{Binding IconoBoton}" ContentLayout="Left,8" />
                         <ActivityIndicator IsRunning="{Binding Enviando}" IsVisible="{Binding Enviando}" Color="{StaticResource CtaInk}" WidthRequest="24" HeightRequest="24" />
                     </Grid>
                 </Grid>

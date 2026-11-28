@@ -105,5 +105,17 @@ public static class JsonCampos
             if (item.ValueKind == JsonValueKind.Object) yield return item;
     }
 
+    /// <summary>
+    /// Variante liviana de una foto del sistema: el endpoint /media/ de la tienda entrega WebP de 480 o 960 px con
+    /// `?w=` (la misma optimización MOV-002 de la web): ~13 KB en vez de ~220 KB del JPEG original.
+    /// Las URLs externas se dejan tal cual.
+    /// </summary>
+    public static string? FotoAncho(string? url, int ancho)
+    {
+        if (string.IsNullOrEmpty(url) || !url.Contains("/media/", StringComparison.Ordinal) || url.Contains("w=", StringComparison.Ordinal))
+            return url;
+        return url + (url.Contains('?') ? "&" : "?") + $"w={ancho}";
+    }
+
     public static string Dinero(double valor) => $"US$ {valor.ToString("0.00", CultureInfo.InvariantCulture)}";
 }

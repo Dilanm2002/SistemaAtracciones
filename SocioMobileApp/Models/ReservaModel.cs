@@ -20,7 +20,7 @@ public partial class ReservaModel : ObservableObject
         Total = JsonCampos.Numero(c, "total_price", "total");
         Atraccion = JsonCampos.Texto(atr, "name", "nombre") ?? "Atracción";
         Ciudad = JsonCampos.Texto(atr, "city", "ciudad");
-        Foto = JsonCampos.Texto(atr, "photo") is string f && f.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? f : null;
+        Foto = JsonCampos.Texto(atr, "photo") is string f && f.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? JsonCampos.FotoAncho(f, 480) : null;
         PuntoEncuentro = JsonCampos.Texto(atr, "meeting_point");
         Origen = JsonCampos.Texto(c, "origin", "origen") ?? "WEB";
         PermiteCancelar = JsonCampos.Logico(c, "can_cancel") ?? true;
