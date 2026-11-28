@@ -29,7 +29,8 @@ public partial class RegistroViewModel(ApiService api) : ObservableObject
             await api.RegistrarAsync(Nombre!.Trim(), Apellido!.Trim(), Documento!.Trim(), Email!.Trim().ToLowerInvariant(),
                 Telefono!.Replace(" ", ""), Password!);
             Password = null;
-            await Shell.Current.DisplayAlertAsync("Cuenta creada", $"¡Bienvenido/a a Descubre EC, {Nombre!.Trim().Split(' ')[0]}!", "Continuar");
+            await Views.Dialogo.AvisarAsync("Cuenta creada", $"¡Bienvenido/a a Descubre EC, {Nombre!.Trim().Split(' ')[0]}! Ya puedes reservar.",
+                Views.TipoDialogo.Exito, "Continuar");
             await Shell.Current.GoToAsync("../.."); // vuelve a la pantalla que pidió iniciar sesión
         }
         catch (ApiException e)

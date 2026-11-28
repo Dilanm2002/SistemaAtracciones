@@ -96,12 +96,17 @@ public partial class DetalleViewModel : ObservableObject, IQueryAttributable
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (query.TryGetValue("servicio", out var s) && s is ServicioModel servicio)
+        if (query.TryGetValue("servicio", out var s) && s is ServicioModel servicio && !ReferenceEquals(servicio, Servicio))
         {
             Servicio = servicio;
             OnPropertyChanged(nameof(TienePrecio));
             OnPropertyChanged(nameof(SinPrecio));
             ArmarCategorias(servicio);
+            // Lo que se buscó en el catálogo: fecha y personas (como el buscador de la web)
+            if (query.TryGetValue("personas", out var p) && p is int personas && Categorias.FirstOrDefault(c => c.Clave == "adults") is { } adultos)
+                adultos.Cantidad = Math.Max(1, personas);
+            if (query.TryGetValue("fecha", out var f) && f is DateTime fecha && fecha.Date >= DateTime.Today)
+                Fecha = fecha.Date;
         }
     }
 

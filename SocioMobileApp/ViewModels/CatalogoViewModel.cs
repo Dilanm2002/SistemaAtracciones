@@ -29,7 +29,39 @@ public partial class CatalogoViewModel(ApiService api, SesionService sesion) : O
     [ObservableProperty] private string resultadosTexto = "";
     [ObservableProperty] private string? busqueda;
 
+    // ── Buscador (igual al de la web: destino, fecha y personas) ──
+
+    /// <summary>Destinos sugeridos: las ciudades reales del catálogo, las más frecuentes primero.</summary>
+    public ObservableCollection<string> Destinos { get; } = new();
+
+    [ObservableProperty] private DateTime fechaBusqueda = DateTime.Today.AddDays(1);
+    public DateTime FechaMinima => DateTime.Today;
+    public DateTime FechaMaxima => DateTime.Today.AddDays(365);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PersonasTexto))]
+    private int personas = 2;
+
+    public string PersonasTexto => Personas == 1 ? "1 persona" : $"{Personas} personas";
+
     partial void OnBusquedaChanged(string? value) => Filtrar();
+
+    [RelayCommand]
+    private void MasPersonas() { if (Personas < 20) Personas++; }
+
+    [RelayCommand]
+    private void MenosPersonas() { if (Personas > 1) Personas--; }
+
+    [RelayCommand]
+    private void ElegirDestino(string? destino) => Busqueda = destino;
+
+    [RelayCommand]
+    private void Buscar()
+    {
+        Filtrar();
+        // Cierra el teclado al buscar, como el envío del formulario en la web
+        Application.Current?.Windows.FirstOrDefault()?.Page?.Unfocus();
+    }
 
     [RelayCommand]
     private async Task RefreshCatalogoAsync()
@@ -50,6 +82,7 @@ public partial class CatalogoViewModel(ApiService api, SesionService sesion) : O
         {
             _todos = await api.GetCatalogoAsync();
             HayError = false;
+            ActualizarDestinos();
             Filtrar();
         }
         catch (ApiException e)
@@ -77,6 +110,15 @@ public partial class CatalogoViewModel(ApiService api, SesionService sesion) : O
             : $"{lista.Count} de {_todos.Count} para «{Busqueda!.Trim()}»";
         if (!HayError)
             MensajeVacio = _todos.Count == 0 ? "No hay servicios disponibles en este momento." : "Ninguna atracción coincide con tu búsqueda.";
+    }
+
+    private void ActualizarDestinos()
+    {
+        var ciudades = _todos.Where(s => s.TieneCiudad).GroupBy(s => s.Ciudad!)
+            .OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Select(g => g.Key).Take(10).ToList();
+        if (ciudades.SequenceEqual(Destinos)) return;
+        Destinos.Clear();
+        foreach (var c in ciudades) Destinos.Add(c);
     }
 
     private static string Normalizar(string? texto)
@@ -109,7 +151,12 @@ public partial class CatalogoViewModel(ApiService api, SesionService sesion) : O
     [RelayCommand]
     private Task VerDetalleAsync(ServicioModel? servicio) =>
         servicio is null ? Task.CompletedTask
-            : Shell.Current.GoToAsync("detalle", new Dictionary<string, object> { ["servicio"] = servicio });
+            : Shell.Current.GoToAsync("detalle", new Dictionary<string, object>
+            {
+                ["servicio"] = servicio,
+                ["fecha"] = FechaBusqueda,   // el detalle abre en la fecha y con las personas buscadas
+                ["personas"] = Personas,
+            });
 
     [RelayCommand]
     private Task IrAMisReservasAsync() => Shell.Current.GoToAsync("misreservas");

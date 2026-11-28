@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using SocioMobileApp.Config;
 using SocioMobileApp.Models;
 using SocioMobileApp.Services;
+using SocioMobileApp.Views;
 
 namespace SocioMobileApp.ViewModels;
 
@@ -30,9 +31,24 @@ public partial class MisReservasViewModel(ApiService api, SesionService sesion) 
     [ObservableProperty] private string? rolTexto;
     [ObservableProperty] private bool esPersonal;
 
+    /// <summary>Cuenta de la lista en memoria: si cambia el usuario, no se muestran reservas de otra cuenta.</summary>
+    private string? _cuentaDeLaLista;
+
+    /// <summary>
+    /// Precarga silenciosa (desde el catálogo): al abrir «Mis Reservas» la lista ya está y solo se actualiza.
+    /// </summary>
+    public async Task PrecargarAsync()
+    {
+        var s = await sesion.ObtenerAsync();
+        if (s is null || (_cuentaDeLaLista == s.Email && Reservas.Count > 0)) return;
+        if (_cuentaDeLaLista != s.Email) { Reservas.Clear(); _cuentaDeLaLista = s.Email; }
+        await CargarAsync(silencioso: true);
+    }
+
     public async Task IniciarAsync(IDispatcher dispatcher)
     {
         var s = await sesion.ObtenerAsync();
+        if (s?.Email != _cuentaDeLaLista) { Reservas.Clear(); _cuentaDeLaLista = s?.Email; Cargando = true; }
         RequiereSesion = s is null;
         NombreUsuario = s?.Nombre;
         RolTexto = s is null ? null : $"{s.RolTexto} · {s.Email}";
@@ -110,6 +126,7 @@ public partial class MisReservasViewModel(ApiService api, SesionService sesion) 
         Detener();
         await sesion.CerrarAsync();
         Reservas.Clear();
+        _cuentaDeLaLista = null;
         RequiereSesion = true;
         NombreUsuario = null;
         RolTexto = null;
@@ -125,9 +142,9 @@ public partial class MisReservasViewModel(ApiService api, SesionService sesion) 
     private async Task CancelarAsync(ReservaModel? r)
     {
         if (r is null || !r.PuedeCancelar) return;
-        var ok = await Shell.Current.DisplayAlertAsync("Cancelar reserva",
-            $"¿Cancelar {r.Codigo} ({r.Atraccion}, {r.FechaTexto})? Con 24 h o más de anticipación se reembolsa el 100 %.",
-            "Sí, cancelar", "No");
+        var ok = await Dialogo.ConfirmarAsync("¿Cancelar esta reserva?",
+            $"{r.Codigo} · {r.Atraccion}\n{r.FechaTexto} · {r.PersonasTexto}\n\nCon 24 h o más de anticipación se reembolsa el 100 % de lo pagado. Los cupos vuelven a quedar libres.",
+            "Sí, cancelar", "No, mantener", TipoDialogo.Peligro);
         if (!ok) return;
 
         _epoca++; // descarta cualquier sondeo en vuelo que pudiera volver a pintar CONFIRMED
@@ -135,11 +152,11 @@ public partial class MisReservasViewModel(ApiService api, SesionService sesion) 
         {
             var actualizada = await api.CancelarReservaAsync(r.Id, "Cancelada por el turista desde la app móvil", Guid.NewGuid().ToString());
             r.Estado = actualizada.EstaCancelada ? actualizada.Estado : "CANCELLED";
-            await Shell.Current.DisplayAlertAsync("Reserva cancelada", $"La reserva {r.Codigo} quedó cancelada.", "Aceptar");
+            await Dialogo.AvisarAsync("Reserva cancelada", $"La reserva {r.Codigo} quedó cancelada y sus cupos ya están libres.", TipoDialogo.Exito);
         }
         catch (ApiException e)
         {
-            await Shell.Current.DisplayAlertAsync("No se pudo cancelar", e.Message, "Aceptar");
+            await Dialogo.AvisarAsync("No se pudo cancelar", e.Message, TipoDialogo.Peligro);
         }
         _epoca++;
         await CargarAsync(silencioso: false, forzar: true); // muestra lo que el servidor registró

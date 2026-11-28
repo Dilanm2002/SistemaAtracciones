@@ -26,16 +26,79 @@
                             <Label Text="Atracciones, tours y experiencias en todo el Ecuador." FontSize="14" TextColor="{StaticResource Primary100}" />
                         </VerticalStackLayout>
                     </Grid>
-                    <!-- Buscador que «flota» sobre el encabezado -->
-                    <Border Style="{StaticResource Campo}" Margin="16,-28,16,0" Padding="14,0" Stroke="Transparent">
+                    <!-- Buscador de la web (SearchBar.jsx): destino, fecha, personas y «Buscar» -->
+                    <Border Style="{StaticResource Tarjeta}" Margin="16,-36,16,0" Padding="16" Stroke="Transparent">
                         <Border.Shadow>
-                            <Shadow Brush="#1C2B2A" Offset="0,6" Radius="16" Opacity="0.14" />
+                            <Shadow Brush="#1C2B2A" Offset="0,8" Radius="20" Opacity="0.14" />
                         </Border.Shadow>
-                        <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="10">
-                            <Image Source="ic_buscar_gris.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
-                            <Entry Grid.Column="1" Placeholder="Buscar por atracción, ciudad u operador" Text="{Binding Busqueda}"
-                                   ReturnType="Search" ClearButtonVisibility="WhileEditing" />
-                        </Grid>
+                        <VerticalStackLayout Spacing="12">
+                            <!-- ¿A dónde quieres ir? -->
+                            <VerticalStackLayout Spacing="6">
+                                <HorizontalStackLayout Spacing="6">
+                                    <Image Source="ic_ubicacion_gris.png" WidthRequest="14" HeightRequest="14" />
+                                    <Label Text="¿A DÓNDE QUIERES IR?" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Atenuado}" CharacterSpacing="0.6" />
+                                </HorizontalStackLayout>
+                                <Border Style="{StaticResource Campo}">
+                                    <Grid ColumnDefinitions="20,*" ColumnSpacing="10">
+                                        <Image Source="ic_buscar_gris.png" WidthRequest="18" HeightRequest="18" />
+                                        <Entry Grid.Column="1" Placeholder="Galápagos, Baños, volcán…" Text="{Binding Busqueda}"
+                                               ReturnType="Search" ReturnCommand="{Binding BuscarCommand}" ClearButtonVisibility="WhileEditing" />
+                                    </Grid>
+                                </Border>
+                                <!-- Sugerencias de destino (equivalen al datalist de la web) -->
+                                <CollectionView ItemsSource="{Binding Destinos}" HeightRequest="40" SelectionMode="None">
+                                    <CollectionView.ItemsLayout>
+                                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
+                                    </CollectionView.ItemsLayout>
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border Style="{StaticResource Chip}" Padding="12,0" HeightRequest="36" BackgroundColor="{StaticResource Primary50}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding ElegirDestinoCommand, Source={RelativeSource AncestorType={x:Type vm:CatalogoViewModel}}, x:DataType=vm:CatalogoViewModel}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="{Binding .}" FontFamily="OpenSansSemibold" FontSize="13" TextColor="{StaticResource PrimaryStrong}" VerticalOptions="Center" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </VerticalStackLayout>
+
+                            <!-- Fecha y personas -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout Spacing="6">
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Image Source="ic_calendario_gris.png" WidthRequest="14" HeightRequest="14" />
+                                        <Label Text="FECHA" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Atenuado}" CharacterSpacing="0.6" />
+                                    </HorizontalStackLayout>
+                                    <Border Style="{StaticResource Campo}">
+                                        <DatePicker Date="{Binding FechaBusqueda}" MinimumDate="{Binding FechaMinima}" MaximumDate="{Binding FechaMaxima}"
+                                                    Format="ddd d MMM yyyy" FontSize="15" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Image Source="ic_personas_gris.png" WidthRequest="14" HeightRequest="14" />
+                                        <Label Text="PERSONAS" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Atenuado}" CharacterSpacing="0.6" />
+                                    </HorizontalStackLayout>
+                                    <Border Style="{StaticResource Campo}" Padding="4,0">
+                                        <Grid ColumnDefinitions="44,36,44" HeightRequest="48">
+                                            <Button ImageSource="ic_menos.png" Command="{Binding MenosPersonasCommand}" Padding="0" WidthRequest="40" HeightRequest="40"
+                                                    MinimumHeightRequest="40" CornerRadius="20" Style="{StaticResource BotonSuave}" VerticalOptions="Center"
+                                                    SemanticProperties.Description="Una persona menos" />
+                                            <Label Grid.Column="1" Text="{Binding Personas}" FontFamily="Poppins600" FontSize="17" TextColor="{StaticResource Texto}"
+                                                   HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                            <Button Grid.Column="2" ImageSource="ic_mas_blanco.png" Command="{Binding MasPersonasCommand}" Padding="0" WidthRequest="40" HeightRequest="40"
+                                                    MinimumHeightRequest="40" CornerRadius="20" VerticalOptions="Center"
+                                                    SemanticProperties.Description="Una persona más" />
+                                        </Grid>
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Button Text="Buscar" Command="{Binding BuscarCommand}" Style="{StaticResource BotonCta}"
+                                    ImageSource="ic_buscar_oscuro.png" ContentLayout="Left,8" />
+                        </VerticalStackLayout>
                     </Border>
                     <Label Text="{Binding ResultadosTexto}" Style="{StaticResource Atenuado}" Margin="20,14,20,2" />
                 </VerticalStackLayout>

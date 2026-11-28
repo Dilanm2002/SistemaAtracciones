@@ -48,8 +48,9 @@ public static class MauiProgram
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<RegistroViewModel>();
         builder.Services.AddTransient<RegistroPage>();
-        builder.Services.AddTransient<MisReservasViewModel>();
-        builder.Services.AddTransient<MisReservasPage>();
+        // «Mis Reservas» se conserva: al volver, la lista aparece al instante y se actualiza en segundo plano
+        builder.Services.AddSingleton<MisReservasViewModel>();
+        builder.Services.AddSingleton<MisReservasPage>();
         builder.Services.AddTransient<VoucherViewModel>();
         builder.Services.AddTransient<VoucherQrPage>();
 
