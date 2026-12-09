@@ -51,9 +51,71 @@ activa con `BOOKING_STOCK_CANAL=grpc`.
 | [`proto/orden.proto`](contratos/descubre-ec/proto/orden.proto) | gRPC interno | `CrearOrden`, `CambiarEstado`, `ObtenerOrden` |
 | [`proto/pricing.proto`](contratos/descubre-ec/proto/pricing.proto) | gRPC interno | `ObtenerTarifas` |
 | [`proto/reserva.proto`](contratos/descubre-ec/proto/reserva.proto) | gRPC interno | `ObtenerReserva` |
+| [`facturacion.wsdl`](../microservicios/ms-invoicing/contract/facturacion.wsdl) | SOAP (WSDL) | `EmitirFactura`, `ObtenerFactura`, `AnularFactura` |
 
 Los gRPC internos los usa la saga de ms-booking para hablar con ms-inventory (puerto 50045), ms-order (50047) y
 ms-pricing (50044) dentro de Azure; nunca salen a internet.
+
+## gRPC y SOAP: dónde llegan y dónde salen
+
+![Compra desde Booking: cada paso con su protocolo](img/05-saga-booking.svg)
+
+**REST hacia afuera, gRPC y SOAP hacia adentro.**
+- Booking, la web y la app entran siempre por **REST** a través del gateway.
+- El gateway **no** maneja gRPC.
+- Dentro de Azure, la saga de ms-booking usa **gRPC** con pricing, inventory y order, y **SOAP** con invoicing.
+- Por qué gRPC: es más rápido y tiene un contrato tipado (`.proto`), y cada llamada tiene un tiempo máximo de 3 s.
+- Por qué SOAP: cubre ese estilo con un contrato WSDL.
+
+### Dónde llegan las llamadas (servidores)
+
+| Servicio | Protocolo | Puerto o ruta | Contrato | Dónde se levanta |
+|---|---|---|---|---|
+| ms-pricing | gRPC | 50044 | `pricing.proto` | [tarifas.ts:119](../microservicios/ms-pricing/src/tarifas.ts#L119) |
+| ms-inventory | gRPC | 50045 | `inventario.proto` | [inventario.ts:348](../microservicios/ms-inventory/src/inventario.ts#L348) |
+| ms-order | gRPC | 50047 | `orden.proto` | [ordenes.ts:153](../microservicios/ms-order/src/ordenes.ts#L153) |
+| ms-booking | gRPC | 50048 | `reserva.proto` | [reservas.ts:449](../microservicios/ms-booking/src/reservas.ts#L449) |
+| ms-invoicing | SOAP | `/soap/facturacion` (WSDL en `?wsdl`) | `facturacion.wsdl` | [facturas.ts:170](../microservicios/ms-invoicing/src/facturas.ts#L170) |
+
+El servidor gRPC de ms-booking (`ObtenerReserva`) está publicado según el contrato del equipo. Hoy ninguno de nuestros
+servicios lo llama.
+
+### Dónde salen las llamadas (clientes de la saga)
+
+Todos están en [ms-booking/src/clientes.ts](../microservicios/ms-booking/src/clientes.ts):
+
+| Paso de la saga | Protocolo | Llamada | Línea |
+|---|---|---|---|
+| Tarifas | gRPC | `PricingService/ObtenerTarifas` | [84](../microservicios/ms-booking/src/clientes.ts#L84) |
+| Retener o liberar cupos | gRPC | `InventarioService/RetenerCupos`, `LiberarCupos` | [94](../microservicios/ms-booking/src/clientes.ts#L94) |
+| Crear la orden y cambiar su estado | gRPC | `OrdenService/CrearOrden`, `CambiarEstado` | [112](../microservicios/ms-booking/src/clientes.ts#L112) |
+| Emitir la factura | SOAP | `EmitirFactura` | [192](../microservicios/ms-booking/src/clientes.ts#L192) |
+| Anular la factura (cancelación) | SOAP | `AnularFactura` | [196](../microservicios/ms-booking/src/clientes.ts#L196) |
+
+Los pasos de catálogo, pago y reembolso van por REST.
+
+### La base común
+
+[comun/grpc.ts](../microservicios/ms-booking/src/comun/grpc.ts) está copiado igual en cada servicio y tiene dos funciones:
+
+- **`iniciarServidorGrpc`:** levanta el servidor en `GRPC_PORT` y rechaza las llamadas sin `x-servicio-token` válido.
+- **`llamarGrpc`:** hace la llamada con un tiempo máximo de 3 s y reenvía el `X-Correlation-Id`.
+
+En SOAP:
+- El servidor exige el mismo `X-Servicio-Token`.
+- Un error de negocio vuelve como **SOAP Fault**, con el status y el código del contrato en `<detail>`.
+- El cliente convierte ese Fault de nuevo en un error HTTP.
+
+### gRPC hacia Booking
+
+[stock-booking.ts](../microservicios/ms-inventory/src/stock-booking.ts) envía el stock a Booking con
+`InventoryStockService/PushStockUpdate` (`inventory.proto`) cuando `BOOKING_STOCK_CANAL=grpc`. Por defecto el stock va
+por REST.
+
+### En Azure
+
+[desplegar.sh](../deploy/azure/desplegar.sh) abre los puertos 50044, 50045, 50047 y 50048 como **internos**: no se pueden
+llamar desde internet. SOAP usa el mismo puerto HTTP interno de ms-invoicing.
 
 ## Cómo se mantiene la compatibilidad
 
