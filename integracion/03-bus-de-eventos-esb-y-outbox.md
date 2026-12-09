@@ -15,6 +15,63 @@
 Se evita el antipatrón del ESB «inteligente»: las reglas del negocio viven en los servicios (*smart endpoints, dumb
 pipes*); el canal solo transporta.
 
+## Qué pasa por el bus y qué no
+
+En el sistema hay dos formas de comunicarse, y cada una va por su propio camino.
+
+**1. Llamadas directas (síncronas): REST, gRPC y SOAP. No pasan por el bus.**
+
+Un servicio le pide algo a otro y **espera la respuesta** para seguir. La llamada va directo de un servicio al otro.
+
+```
+Booking ──REST──► Gateway ──REST──► ms-booking ──gRPC──► ms-pricing / ms-inventory / ms-order
+                                         │        (espera: «¿hay cupo?»)
+                                         └──SOAP──► ms-invoicing
+```
+
+- **REST:** entra desde afuera (Booking, la web y la app) por el gateway.
+- **gRPC y SOAP:** van dentro de Azure, de ms-booking a cada servicio.
+- **Cuándo se usan:** cuando la respuesta se necesita **ya**. Por ejemplo, para confirmar una compra hay que saber si hay
+  cupo.
+
+**2. Eventos (asíncronos): el bus, con el patrón Outbox.**
+
+Un servicio **avisa** que algo pasó y **no espera** a nadie. El aviso se guarda en su tabla `evento` y el despachador lo
+entrega después, en segundo plano.
+
+```
+ms-inventory ──(guarda el evento)──► tabla evento ──despachador cada 3 s──► ms-booking
+               «STOCK_ACTUALIZADO»                                          (actualiza el feed)
+```
+
+- **Cuándo se usa:** para que otros servicios se enteren de un cambio. Por ejemplo, cambió un precio y el catálogo lo
+  actualiza.
+
+### Ejemplo: una compra desde Booking
+
+| Momento | Qué pasa | Camino |
+|---|---|---|
+| Booking pide la reserva | `POST /api/v3/atracciones/reservas` | **REST**, por el gateway |
+| La saga pide tarifas, retiene cupos y crea la orden | `ObtenerTarifas`, `RetenerCupos`, `CrearOrden` | **gRPC**, directo |
+| La saga registra el pago | Llamada a ms-payment | **REST**, directo |
+| La saga emite la factura | `EmitirFactura` | **SOAP**, directo |
+| Booking recibe «201 confirmada» | Respuesta inmediata | **REST** |
+| Después, cambian los cupos del turno | `STOCK_ACTUALIZADO` | **Bus** (outbox) |
+
+La compra no depende de que lleguen los avisos. Y los avisos no se pierden aunque el servicio que los recibe esté caído,
+porque quedan guardados y se reintentan.
+
+### Qué contrato describe cada camino
+
+| Camino | Contratos |
+|---|---|
+| REST | OpenAPI: [`booking-atracciones-openapi-v3.yaml`](contratos/booking/booking-atracciones-openapi-v3.yaml), [`ms-booking-openapi.yaml`](contratos/descubre-ec/ms-booking-openapi.yaml) |
+| gRPC | `.proto`: [`inventario`](contratos/descubre-ec/proto/inventario.proto), [`orden`](contratos/descubre-ec/proto/orden.proto), [`pricing`](contratos/descubre-ec/proto/pricing.proto), [`reserva`](contratos/descubre-ec/proto/reserva.proto) y el de Booking, [`inventory.proto`](contratos/booking/inventory.proto) |
+| SOAP | WSDL: [`facturacion.wsdl`](../microservicios/ms-invoicing/contract/facturacion.wsdl) |
+| Bus de eventos | AsyncAPI: [`eventos-asyncapi.yaml`](contratos/descubre-ec/eventos-asyncapi.yaml) y JSON Schema: [`stock-actualizado.schema.json`](contratos/descubre-ec/stock-actualizado.schema.json) |
+
+Dónde llega y dónde sale cada llamada gRPC y SOAP: [04-contratos.md](04-contratos.md#grpc-y-soap-dónde-llegan-y-dónde-salen).
+
 ## Por qué no se usó RabbitMQ
 
 1. **Costo y operación:** un broker es una pieza más que desplegar, asegurar y vigilar en Azure; el proyecto ya

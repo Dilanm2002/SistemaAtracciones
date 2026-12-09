@@ -39,9 +39,13 @@
 |---|---|---|
 | REST síncrono | Clientes → gateway → servicios; BFF → servicios | `POST /api/v3/reservas` |
 | gRPC síncrono | Saga de ms-booking hacia sus pasos internos | `InventarioService/RetenerCupos` |
+| SOAP síncrono | Saga de ms-booking hacia ms-invoicing | `EmitirFactura`, `AnularFactura` |
 | Eventos asíncronos | Entre servicios, por outbox (ver documento 3) | `STOCK_ACTUALIZADO`, `PRECIO_ACTUALIZADO` |
 | Feed de eventos (pull) | Booking lee los eventos de reservas | `GET /api/v3/atracciones/eventos?after=` |
 | Push a Booking | Stock y aviso de check-in, con reintentos | `POST {Booking}/api/v3/inventory/stock` |
+
+REST, gRPC y SOAP son llamadas directas: **no pasan por el bus**. Por el bus solo viajan los eventos. Explicación con un
+ejemplo en [03-bus-de-eventos-esb-y-outbox.md](03-bus-de-eventos-esb-y-outbox.md#qué-pasa-por-el-bus-y-qué-no).
 
 ## Principios que se respetan
 
