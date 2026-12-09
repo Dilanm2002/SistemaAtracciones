@@ -1,5 +1,7 @@
 # 2. API Gateway y BFF
 
+![Cómo enruta el API Gateway](img/02-gateway.svg)
+
 ## Qué es cada uno
 
 | Pieza | Patrón | Para quién | Qué hace |

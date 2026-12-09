@@ -1,5 +1,7 @@
 # 4. Contratos
 
+![Contratos entre Booking Central y Descubre EC](img/04-contratos.svg)
+
 Un contrato dice qué rutas o mensajes existen, qué datos llevan y qué se responde. En esta integración hay **dos
 dueños**: Booking define cómo le habla cada tienda socia, y Descubre EC define cómo se hablan sus propios servicios.
 

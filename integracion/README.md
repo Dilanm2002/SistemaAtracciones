@@ -1,8 +1,11 @@
 # Integración de Descubre EC — lo importante en un solo lugar
 
+![Arquitectura desplegada de Descubre EC](img/01-arquitectura.svg)
+
 Esta carpeta reúne lo esencial de la integración de **Descubre EC** (sistema de reservas de atracciones turísticas del
 Ecuador) con **Booking Central** (plataforma integradora del curso): la arquitectura desplegada, el API Gateway, el bus de
-eventos, los contratos propios y los de Booking, y la migración a la app móvil.
+eventos, los contratos propios y los de Booking, y la migración a la app móvil. También explica la seguridad, las pruebas,
+la observabilidad, el despliegue y la resiliencia.
 
 > Todo lo que se describe aquí está **implementado y desplegado**, salvo donde se indica «diseño» o «no implementado».
 > Los contratos de `contratos/` son **copias** del 8-dic-2026; los originales siguen en `backend/contracts/`,
@@ -18,6 +21,11 @@ eventos, los contratos propios y los de Booking, y la migración a la app móvil
 | [04-contratos.md](04-contratos.md) | Contratos propios y de Booking: REST, gRPC, eventos, versiones y compatibilidad |
 | [05-integracion-con-booking.md](05-integracion-con-booking.md) | Flujos con Booking: catálogo, cupos, reserva (saga), cancelación, check-in y stock |
 | [06-migracion-movil.md](06-migracion-movil.md) | App móvil .NET MAUI (RDA3): reglas, rutas, decisiones y pruebas |
+| [07-seguridad.md](07-seguridad.md) | JWT y roles, X-API-Key de Booking, token entre servicios, secretos y OWASP API Top 10 |
+| [08-pruebas.md](08-pruebas.md) | Pruebas unitarias, de integración y E2E (592 casos), Kappa de Cohen y CI |
+| [09-observabilidad.md](09-observabilidad.md) | X-Correlation-Id de punta a punta, logs, salud agregada y métricas |
+| [10-despliegue.md](10-despliegue.md) | Despliegue en Azure con `desplegar.sh`, encendido y apagado, y costos |
+| [11-resiliencia-y-datos.md](11-resiliencia-y-datos.md) | Timeouts, compensaciones, idempotencia, bloqueo de cupos y un esquema por servicio |
 
 ## Contratos incluidos
 

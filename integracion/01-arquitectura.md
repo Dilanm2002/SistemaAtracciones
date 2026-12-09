@@ -2,47 +2,7 @@
 
 ## Vista general
 
-```mermaid
-flowchart LR
-  subgraph Clientes
-    WEB[Web React<br/>Vercel]
-    APP[App móvil<br/>.NET MAUI]
-    BK[Booking Central]
-  end
-  AUTH[API de la tienda<br/>login, registro, fotos<br/>Vercel]
-  subgraph Azure Container Apps
-    GW[API Gateway<br/>única entrada pública]
-    BFF[BFF web]
-    subgraph Microservicios internos
-      CAT[ms-catalog]
-      LOC[ms-location]
-      REV[ms-review]
-      PRI[ms-pricing]
-      INV[ms-inventory]
-      COU[ms-coupon]
-      ORD[ms-order]
-      BOO[ms-booking<br/>orquesta la saga]
-      PAY[ms-payment]
-      REF[ms-refund]
-      FAC[ms-invoicing]
-      IDE[ms-identity]
-    end
-  end
-  DB[(Supabase PostgreSQL<br/>un esquema ms_* por servicio)]
-
-  WEB -->|/bff/v1| GW
-  APP -->|/bff/v1 + token del turista| GW
-  BK -->|/api/v3 + X-API-Key| GW
-  WEB --> AUTH
-  APP --> AUTH
-  GW --> BFF
-  GW --> CAT & INV & BOO & COU & IDE
-  BFF --> CAT & PRI & INV & BOO & REV & IDE
-  BOO -->|gRPC| INV & ORD & PRI
-  INV -.->|stock REST| BK
-  BOO -.->|aviso de check-in REST| BK
-  CAT & INV & BOO & PRI & REV --> DB
-```
+![Arquitectura desplegada](img/01-arquitectura.svg)
 
 ## Componentes
 

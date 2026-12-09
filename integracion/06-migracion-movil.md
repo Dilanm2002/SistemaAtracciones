@@ -18,14 +18,7 @@ correspondió **.NET MAUI**. Reglas de la guía de migración:
 
 ## Cómo se conecta al sistema
 
-```mermaid
-flowchart LR
-  APP[App MAUI] -->|POST /api/v1/auth/login y /register| AUTH[API de la tienda, Vercel]
-  APP -->|/bff/v1 + Bearer del turista| GW[API Gateway, Azure]
-  GW --> BFF[BFF web]
-  BFF --> MS[Microservicios]
-  MS -.->|stock y eventos| BK[Booking Central]
-```
+![Pantallas de la app y conexión con el sistema](img/06-movil.svg)
 
 **Decisión clave:** la app usa el BFF con el **token del turista** y no `/api/v3`, porque esas rutas exigen la
 `X-API-Key` de Booking y un APK se puede descompilar: la llave quedaría expuesta. Las reservas hechas en el teléfono

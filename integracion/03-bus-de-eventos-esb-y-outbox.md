@@ -1,5 +1,7 @@
 # 3. Bus de datos, ESB y el patrón Outbox (en lugar de RabbitMQ)
 
+![Bus de eventos con el patrón Outbox](img/03-outbox.svg)
+
 ## Conceptos
 
 | Término | Qué es | En Descubre EC |

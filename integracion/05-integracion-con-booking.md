@@ -1,5 +1,7 @@
 # 5. Integración con Booking Central
 
+![Contratos y canales con Booking](img/04-contratos.svg)
+
 ## Asimetría de la integración (guía de socios §1)
 
 | Dirección | Canal | Qué viaja |
@@ -11,31 +13,12 @@
 
 ## Flujo 1: catálogo y disponibilidad
 
-```mermaid
-sequenceDiagram
-  Booking->>Gateway: GET /api/v3/atracciones?limit=…
-  Gateway->>ms-catalog: misma ruta
-  ms-catalog-->>Booking: data + metadata (paginación)
-  Booking->>Gateway: GET /api/v3/atracciones/{id}/disponibilidad?fecha=AAAA-MM-DD
-  Gateway->>ms-inventory: misma ruta
-  ms-inventory-->>Booking: time_slots con cupos_totales y cupos_disponibles
-```
+1. Booking pide `GET /api/v3/atracciones?limit=…`; el gateway lo envía a ms-catalog, que responde `data` y `metadata` (paginación).
+2. Booking pide `GET /api/v3/atracciones/{id}/disponibilidad?fecha=AAAA-MM-DD`; el gateway lo envía a ms-inventory, que responde los `time_slots` con `cupos_totales` y `cupos_disponibles`.
 
 ## Flujo 2: compra (saga orquestada por ms-booking)
 
-```mermaid
-sequenceDiagram
-  Booking->>ms-booking: POST /api/v3/atracciones/reservas (X-API-Key, Idempotency-Key)
-  ms-booking->>ms-catalog: atracción y punto de encuentro
-  ms-booking->>ms-pricing: tarifas (gRPC)
-  ms-booking->>ms-inventory: RetenerCupos (gRPC, bloquea la fila del turno)
-  ms-booking->>ms-order: CrearOrden (gRPC)
-  ms-booking->>ms-payment: registrar pago
-  ms-booking->>ms-booking: guardar reserva y código DEC-XXXXXX
-  ms-booking->>ms-invoicing: factura
-  ms-booking-->>Booking: 201 reserva confirmada (o 409 OUT_OF_STOCK)
-  ms-inventory-->>Booking: stock actualizado del turno (REST, después)
-```
+![Saga de compra desde Booking](img/05-saga-booking.svg)
 
 **Compensaciones:** si un paso falla, se deshacen los anteriores en orden inverso: se reembolsa o rechaza el pago, se
 cancela la orden y se liberan los cupos. Cada compensación que falla queda en el registro con el identificador de la
