@@ -65,3 +65,17 @@ nunca los imprime. En CI, `gitleaks` revisa todo el historial de git en busca de
 - El gateway no limita cuántas peticiones puede hacer un cliente por minuto (API4).
 - Los microservicios no usan Helmet. Como no son públicos, el riesgo es bajo, pero el gateway debería agregar esas
   cabeceras.
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [auth.ts](../microservicios/ms-booking/src/comun/auth.ts) | `JwtGuard`, `@Roles`, `SocioGuard` y `ServicioGuard` (igual en cada servicio) |
+| [grpc.ts](../microservicios/ms-booking/src/comun/grpc.ts) | Token entre servicios en las llamadas gRPC |
+| [app.ts](../microservicios/gateway/src/app.ts) | CORS del gateway |
+| [rutas.ts](../microservicios/gateway/src/rutas.ts) | Lo que no está en la tabla responde 404 |
+| [desplegar.sh](../deploy/azure/desplegar.sh) | Secretos de Azure (`secretref`) y largo mínimo de las claves |
+| [.env.example](../deploy/azure/.env.example) | Plantilla de variables (sin valores reales) |
+| [ci.yml](../.github/workflows/ci.yml) | gitleaks, CodeQL y `npm audit` |

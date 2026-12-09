@@ -84,3 +84,23 @@ carga `maui-android`, JDK 17 y SDK de Android.
 1. Probar el APK en un celular real.
 2. Versión para iOS (requiere Mac y cuenta de Apple).
 3. Firma con llave propia para publicar en una tienda.
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [ApiConfig.cs](../SocioMobileApp/Config/ApiConfig.cs) | URL del gateway y tiempos de espera |
+| [ApiService.cs](../SocioMobileApp/Services/ApiService.cs) | Todas las llamadas HTTP, errores RFC 7807 y `X-Correlation-Id` |
+| [SesionService.cs](../SocioMobileApp/Services/SesionService.cs) | Sesión guardada en SecureStorage |
+| [LoginViewModel.cs](../SocioMobileApp/ViewModels/LoginViewModel.cs) | Inicio de sesión |
+| [RegistroViewModel.cs](../SocioMobileApp/ViewModels/RegistroViewModel.cs) | Registro y validación de cédula |
+| [CatalogoViewModel.cs](../SocioMobileApp/ViewModels/CatalogoViewModel.cs) | Catálogo |
+| [DetalleViewModel.cs](../SocioMobileApp/ViewModels/DetalleViewModel.cs) | Detalle, turnos, pago e `Idempotency-Key` |
+| [MisReservasViewModel.cs](../SocioMobileApp/ViewModels/MisReservasViewModel.cs) | Mis reservas y cancelación |
+| [VoucherViewModel.cs](../SocioMobileApp/ViewModels/VoucherViewModel.cs) | Voucher con QR |
+| [Validaciones.cs](../SocioMobileApp/Models/Validaciones.cs) | Validaciones (nombre, teléfono, contraseña, cédula) |
+| [Pago.cs](../SocioMobileApp/Models/Pago.cs) | Tarjeta: Luhn y detección de marca |
+| [SocioMobileApp/Views/](../SocioMobileApp/Views/) | Pantallas XAML |
+| [SocioMobileApp/README.md](../SocioMobileApp/README.md) | Cómo compilar y probar |

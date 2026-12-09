@@ -55,3 +55,18 @@ Booking.
 | Cuenta | Prueba de Azure, US$ 200 de crédito |
 | Gasto con todo encendido | ≈ US$ 3,80 por día |
 | Usado al 3-dic-2026 | US$ 24,86 |
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [desplegar.sh](../deploy/azure/desplegar.sh) | Script de despliegue completo |
+| [.env.example](../deploy/azure/.env.example) | Variables que hay que llenar |
+| [Dockerfile](../microservicios/Dockerfile) | Imagen única de los servicios |
+| [migrar-desde-tienda.js](../microservicios/scripts/migrar-desde-tienda.js) | Copia inicial de datos (job de Azure) |
+| [prueba-humo.js](../microservicios/scripts/prueba-humo.js) | Prueba de humo al final del despliegue |
+| [vercel.json](../backend/vercel.json) | Despliegue de la API de la tienda en Vercel |
+| [vercel.json](../frontend/vercel.json) | Despliegue de la web en Vercel |
+| [ci.yml](../.github/workflows/ci.yml) | Pruebas antes de desplegar |

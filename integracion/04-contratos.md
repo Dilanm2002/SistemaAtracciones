@@ -74,3 +74,18 @@ ms-pricing (50044) dentro de Azure; nunca salen a internet.
 | `backend/contracts/atracciones.graphql` y `atracciones.proto` | Diseños preliminares, no desplegados |
 | `docs/microservicios/eventos/atracciones-eventos.asyncapi.yaml` | Diseño del bus con RabbitMQ (no implementado, ver documento 3) |
 | `docs/microservicios/servicios/*/openapi.yaml` | Diseño por servicio de la pizarra (nombres distintos a los desplegados) |
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [booking/](contratos/booking/) | Copias de los contratos de Booking |
+| [descubre-ec/](contratos/descubre-ec/) | Copias de nuestros contratos |
+| [booking-atracciones-v3.yaml](../microservicios/ms-booking/contract/booking-atracciones-v3.yaml) | Original del OpenAPI v3 de Booking |
+| [proto/](../microservicios/proto/) | Originales de los `.proto` |
+| [contracts/](../backend/contracts/) | Contratos de la API de la tienda (OpenAPI, GraphQL, AsyncAPI, proto) |
+| [contract-coverage.spec.ts](../backend/src/contract-coverage.spec.ts) | Prueba que el código cumple el contrato |
+| [prueba-humo.js](../microservicios/scripts/prueba-humo.js) | Prueba del contrato v3 contra la nube |
+| [rutas.ts](../microservicios/gateway/src/rutas.ts) | Rutas `/api/v3` que expone el contrato |

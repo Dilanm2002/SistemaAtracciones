@@ -15,12 +15,12 @@ Booking **no** usa el BFF: llama a `/api/v3`, que el gateway reparte directament
 
 | Archivo | Contenido |
 |---|---|
-| `microservicios/gateway/src/rutas.ts` | Tabla de ruteo: qué prefijo va a qué servicio |
-| `microservicios/gateway/src/proxy.ts` | Reenvío de la petición (cuerpo y cabeceras `X-API-Key`, `Idempotency-Key`, `X-Correlation-Id`) |
-| `microservicios/gateway/src/salud.ts` | `GET /api/v3/health`: consulta a los 12 servicios y responde UP o DOWN con la latencia de cada uno |
-| `microservicios/gateway/src/app.ts` | Arranque, CORS y manejo de errores |
-| `microservicios/bff-web/src/web.ts` | Rutas del BFF (`/bff/v1/atracciones`, reservas, reseñas, `turistas/mi-cuenta`) |
-| `microservicios/bff-web/src/mapper.ts` | Traducción entre el formato de la web y el de cada microservicio |
+| [rutas.ts](../microservicios/gateway/src/rutas.ts) | Tabla de ruteo: qué prefijo va a qué servicio |
+| [proxy.ts](../microservicios/gateway/src/proxy.ts) | Reenvío de la petición (cuerpo y cabeceras `X-API-Key`, `Idempotency-Key`, `X-Correlation-Id`) |
+| [salud.ts](../microservicios/gateway/src/salud.ts) | `GET /api/v3/health`: consulta a los 12 servicios y responde UP o DOWN con la latencia de cada uno |
+| [app.ts](../microservicios/gateway/src/app.ts) | Arranque, CORS y manejo de errores |
+| [web.ts](../microservicios/bff-web/src/web.ts) | Rutas del BFF (`/bff/v1/atracciones`, reservas, reseñas, `turistas/mi-cuenta`) |
+| [mapper.ts](../microservicios/bff-web/src/mapper.ts) | Traducción entre el formato de la web y el de cada microservicio |
 
 ## Tabla de ruteo del gateway
 

@@ -27,6 +27,19 @@ la observabilidad, el despliegue y la resiliencia.
 | [10-despliegue.md](10-despliegue.md) | Despliegue en Azure con `desplegar.sh`, encendido y apagado, y costos |
 | [11-resiliencia-y-datos.md](11-resiliencia-y-datos.md) | Timeouts, compensaciones, idempotencia, bloqueo de cupos y un esquema por servicio |
 
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [microservicios/](../microservicios/) | Gateway, BFF y los 12 microservicios |
+| [SocioMobileApp/](../SocioMobileApp/) | App móvil .NET MAUI |
+| [backend/](../backend/) | API de la tienda (Vercel) |
+| [frontend/](../frontend/) | Web React (Vercel) |
+| [azure/](../deploy/azure/) | Despliegue en Azure |
+| [pruebas/](../pruebas/) | Pruebas con Kappa |
+
 ## Contratos incluidos
 
 | Carpeta | Archivo | Dueño | Tipo |

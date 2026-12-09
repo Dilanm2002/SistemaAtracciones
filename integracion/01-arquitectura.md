@@ -63,3 +63,31 @@ OpenTelemetry. Lo desplegado difiere así:
 | OpenTelemetry, Jaeger y Grafana | `X-Correlation-Id` + Azure Log Analytics |
 | Gateway con JWT y límite de peticiones | Gateway enruta; el JWT y la `X-API-Key` los valida cada servicio |
 | Saga de compra | Implementada en ms-booking, con compensaciones |
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [gateway/src/](../microservicios/gateway/src/) | API Gateway (única entrada pública) |
+| [bff-web/src/](../microservicios/bff-web/src/) | BFF de la web y la app |
+| [ms-catalog/src/](../microservicios/ms-catalog/src/) | Atracciones |
+| [ms-location/src/](../microservicios/ms-location/src/) | Ciudades |
+| [ms-review/src/](../microservicios/ms-review/src/) | Reseñas |
+| [ms-pricing/src/](../microservicios/ms-pricing/src/) | Tarifas |
+| [ms-inventory/src/](../microservicios/ms-inventory/src/) | Cupos sin sobreventa |
+| [ms-coupon/src/](../microservicios/ms-coupon/src/) | Promociones |
+| [ms-order/src/](../microservicios/ms-order/src/) | Órdenes |
+| [ms-booking/src/](../microservicios/ms-booking/src/) | Reservas y saga |
+| [ms-payment/src/](../microservicios/ms-payment/src/) | Pagos |
+| [ms-refund/src/](../microservicios/ms-refund/src/) | Reembolsos |
+| [ms-invoicing/src/](../microservicios/ms-invoicing/src/) | Facturación |
+| [ms-identity/src/](../microservicios/ms-identity/src/) | Turistas |
+| [proto/](../microservicios/proto/) | Contratos gRPC entre servicios |
+| [docker-compose.yml](../microservicios/docker-compose.yml) | Bases de datos locales para desarrollo y pruebas |
+| [backend/src/](../backend/src/) | API de la tienda (login, registro, fotos) en Vercel |
+| [frontend/src/](../frontend/src/) | Web React |
+| [SocioMobileApp/](../SocioMobileApp/) | App móvil .NET MAUI |
+| [desplegar.sh](../deploy/azure/desplegar.sh) | Despliegue en Azure |
+| [ARQUITECTURA-MICROSERVICIOS.md](../docs/ARQUITECTURA-MICROSERVICIOS.md) | Documento de arquitectura completo |

@@ -86,3 +86,21 @@ Prueba completa después de un despliegue: `node microservicios/scripts/prueba-h
 | 11-nov-2026 | Defensa con Booking (versión 3.0.0) |
 | 28-nov-2026 | Redespliegue en una cuenta nueva de Azure; URL nueva del gateway |
 | 30-nov y 3-dic | Atracciones de prueba APK y Mobil para la app móvil |
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [rutas.ts](../microservicios/gateway/src/rutas.ts) | A qué servicio va cada ruta `/api/v3` |
+| [mapper-booking.ts](../microservicios/ms-catalog/src/mapper-booking.ts) | Flujo 1: convierte una atracción al formato de Booking |
+| [inventario.ts](../microservicios/ms-inventory/src/inventario.ts) | Flujo 1: disponibilidad y cupos con `FOR UPDATE` |
+| [reservas.ts](../microservicios/ms-booking/src/reservas.ts) | Flujo 2 y 3: saga de compra, compensaciones y cancelación |
+| [idempotencia.ts](../microservicios/ms-booking/src/idempotencia.ts) | Flujo 2: `Idempotency-Key` |
+| [controladores.ts](../microservicios/ms-booking/src/controladores.ts) | Rutas de reservas, check-in y eventos |
+| [aviso-checkin.ts](../microservicios/ms-booking/src/aviso-checkin.ts) | Flujo 4: aviso de check-in a Booking con reintentos |
+| [auth.ts](../microservicios/ms-booking/src/comun/auth.ts) | Seguridad: `SocioGuard` (`X-API-Key`) |
+| [stock-booking.ts](../microservicios/ms-inventory/src/stock-booking.ts) | Envío de stock a Booking (REST o gRPC) |
+| [inventory.proto](../microservicios/proto/inventory.proto) | gRPC de stock de Booking |
+| [prueba-humo.js](../microservicios/scripts/prueba-humo.js) | Prueba del nodo completa |

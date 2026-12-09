@@ -33,7 +33,8 @@ la escala de Landis y Koch: más de 0,80 es «casi perfecta».
 | 15-nov-2026 | Todo local | 592 | **1,000** | Todos los casos coinciden |
 | 28-nov-2026 | E2E contra Azure | 592 | **0,730** | 23 pruebas de la saga no pudieron abrir el puerto gRPC local (`EACCES 0.0.0.0:50244`, puerto reservado por Windows): es un problema del equipo donde corrió, no del sistema. El E2E de la API dio κ = 0,954. |
 
-Los reportes completos, con la matriz de confusión, están en `pruebas/reportes/`.
+Cada corrida deja su reporte, con la matriz de confusión, en `pruebas/reportes/`. Esa carpeta no se sube a git: se genera
+al correr el script.
 
 ## Integración continua (GitHub Actions)
 
@@ -51,3 +52,19 @@ Los reportes completos, con la matriz de confusión, están en `pruebas/reportes
 
 **Prueba de humo en la nube:** `microservicios/scripts/prueba-humo.js` corre al final de cada despliegue y hace una compra
 real por la saga contra el contrato v3.
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [ejecutar-pruebas.mjs](../pruebas/ejecutar-pruebas.mjs) | Corre las tres capas y calcula Kappa |
+| [saga.spec.ts](../microservicios/ms-booking/test/saga.spec.ts) | Integración de la saga con los 7 servicios |
+| [politica.spec.ts](../microservicios/ms-booking/test/politica.spec.ts) | Regla de cancelación de 24 h |
+| [gateway.spec.ts](../microservicios/gateway/test/gateway.spec.ts) | Pruebas del gateway |
+| [mapper.spec.ts](../microservicios/bff-web/test/mapper.spec.ts) | Pruebas del BFF |
+| [contract-coverage.spec.ts](../backend/src/contract-coverage.spec.ts) | Cobertura del contrato |
+| [prueba-humo.js](../microservicios/scripts/prueba-humo.js) | Prueba de humo en la nube |
+| [ci.yml](../.github/workflows/ci.yml) | Integración continua |
+| [PRUEBAS-QA.md](../docs/PRUEBAS-QA.md) | Plan de pruebas completo |

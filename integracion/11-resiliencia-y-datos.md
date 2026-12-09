@@ -38,3 +38,20 @@
 - **Circuit breaker propio:** no hay. Si un servicio cae, cada llamada espera su timeout de 3 s.
 - **Reintentos automáticos dentro de la saga:** no hay. Se compensa y el cliente reintenta con la misma `Idempotency-Key`.
 - **Réplicas:** cada app corre con 1 réplica, por costo.
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [http.ts](../microservicios/ms-booking/src/comun/http.ts) | Timeout de 3 s y 503 `DEPENDENCY_UNAVAILABLE` |
+| [proxy.ts](../microservicios/gateway/src/proxy.ts) | Timeout del gateway |
+| [reservas.ts](../microservicios/ms-booking/src/reservas.ts) | Saga y compensaciones |
+| [idempotencia.ts](../microservicios/ms-booking/src/idempotencia.ts) | `Idempotency-Key` |
+| [inventario.ts](../microservicios/ms-inventory/src/inventario.ts) | `SELECT … FOR UPDATE` de los cupos |
+| [stock-booking.ts](../microservicios/ms-inventory/src/stock-booking.ts) | Reintentos del stock a Booking |
+| [aviso-checkin.ts](../microservicios/ms-booking/src/aviso-checkin.ts) | Reintentos del check-in a Booking |
+| [outbox.ts](../microservicios/ms-booking/src/comun/outbox.ts) | Outbox con reintentos |
+| [ms-booking/sql/](../microservicios/ms-booking/sql/) | Migraciones SQL de un servicio (cada uno tiene su carpeta `sql/`) |
+| [DetalleViewModel.cs](../SocioMobileApp/ViewModels/DetalleViewModel.cs) | Reintento seguro en la app móvil |

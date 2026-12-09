@@ -120,3 +120,18 @@ FROM ms_inventory.evento WHERE evt_enviado_en IS NULL AND evt_intentos >= 20;
 
 **No cambia:** el contrato v3 con Booking, el stock y el aviso de check-in hacia Booking (siguen por REST según el
 contrato) ni el feed `/eventos`.
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [outbox.ts](../microservicios/ms-booking/src/comun/outbox.ts) | Outbox y despachador (cada servicio tiene una copia en `src/comun/outbox.ts`) |
+| [002_pilares_y_outbox.sql](../microservicios/ms-review/sql/002_pilares_y_outbox.sql) | Tabla `evento` del outbox (ejemplo de ms-review) |
+| [resenas.ts](../microservicios/ms-review/src/resenas.ts) | Publica `RESENA_PUBLICADA` y la ruta para reencolar eventos |
+| [inventario.ts](../microservicios/ms-inventory/src/inventario.ts) | Publica `STOCK_ACTUALIZADO` |
+| [catalogo.service.ts](../microservicios/ms-catalog/src/catalogo.service.ts) | Recibe eventos y descarta duplicados (`evento_recibido`) |
+| [eventos.ts](../microservicios/ms-booking/src/eventos.ts) | Recibe `STOCK_ACTUALIZADO` y arma el feed que lee Booking |
+| [controladores.ts](../microservicios/ms-catalog/src/controladores.ts) | Ruta `POST /api/v1/internal/eventos` del catálogo |
+| [desplegar.sh](../deploy/azure/desplegar.sh) | Quién publica a quién (`EVENTOS_DESTINOS`) |

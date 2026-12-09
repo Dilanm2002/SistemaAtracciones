@@ -49,3 +49,20 @@ En Azure Container Apps esas líneas llegan a Log Analytics. Para ver una reserv
 - **Monitor sintético:** `.github/workflows/keepalive.yml` consulta la salud de la API de la tienda cada 5 minutos y avisa
   si falla.
 - **Pendiente:** el monitor no revisa el gateway de Azure, porque las apps se apagan cuando no hay pruebas.
+
+## Dónde está el código
+
+Los enlaces abren el archivo en el repositorio.
+
+| Archivo | Qué hay ahí |
+|---|---|
+| [proxy.ts](../microservicios/gateway/src/proxy.ts) | Crea o respeta el `X-Correlation-Id` y escribe el log del gateway |
+| [salud.ts](../microservicios/gateway/src/salud.ts) | Salud agregada del nodo |
+| [correlacion.ts](../microservicios/ms-booking/src/comun/correlacion.ts) | `X-Correlation-Id` en cada servicio y línea de log |
+| [http.ts](../microservicios/ms-booking/src/comun/http.ts) | Lo reenvía en las llamadas REST |
+| [grpc.ts](../microservicios/ms-booking/src/comun/grpc.ts) | Lo reenvía en las llamadas gRPC |
+| [outbox.ts](../microservicios/ms-booking/src/comun/outbox.ts) | Lo guarda en cada evento |
+| [ApiService.cs](../SocioMobileApp/Services/ApiService.cs) | La app móvil lo manda en cada petición |
+| [observabilidad.service.ts](../backend/src/modules/observabilidad/observabilidad.service.ts) | Métricas y objetivos (SLO) de la API de la tienda |
+| [keepalive.yml](../.github/workflows/keepalive.yml) | Monitor cada 5 minutos |
+| [OBSERVABILIDAD.md](../docs/OBSERVABILIDAD.md) | Documento completo de observabilidad |
