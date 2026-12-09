@@ -1,7 +1,6 @@
 # 6. Migración a móvil (RDA3) — App .NET MAUI
 
-El detalle completo, con los 20 hallazgos, está en `docs/REGISTRO-RDA3-MOVIL.pdf` (hojas 51 a 65 del cuaderno). Aquí
-va lo esencial.
+Resumen de lo esencial de la app móvil. El código y su README están en `SocioMobileApp/`.
 
 ## Qué se pidió
 
