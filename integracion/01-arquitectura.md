@@ -64,6 +64,89 @@ OpenTelemetry. Lo desplegado difiere así:
 | Gateway con JWT y límite de peticiones | Gateway enruta; el JWT y la `X-API-Key` los valida cada servicio |
 | Saga de compra | Implementada en ms-booking, con compensaciones |
 
+## Preguntas frecuentes sobre la arquitectura
+
+### Decisiones de diseño
+
+**1. ¿Por qué microservicios y no un monolito?**
+- Booking pidió servicios separados.
+- Cada servicio se despliega y falla por separado.
+- El monolito sigue vivo para login, registro y fotos.
+
+**2. ¿Cómo se dividieron los servicios?**
+- Por capacidad de negocio: catálogo, cupos, tarifas, órdenes, pagos, reservas, etc.
+- Cada servicio es dueño de sus datos.
+
+**3. ¿Por qué una sola base, pero un esquema por servicio?**
+- Por costo: un solo proyecto gratuito de Supabase.
+- Ningún servicio lee el esquema de otro; si necesita un dato ajeno, lo pide por REST o gRPC.
+- Si hiciera falta, cada esquema se podría mover a su propia base sin cambiar el código.
+
+**4. ¿Por qué no RabbitMQ?** Se usa el patrón **Transactional Outbox**:
+- El evento se guarda en la misma transacción que el dato, así no se pierde.
+- No hay un servidor más que pagar y mantener.
+- La migración a RabbitMQ está descrita en [03-bus-de-eventos-esb-y-outbox.md](03-bus-de-eventos-esb-y-outbox.md).
+
+**5. ¿Hay un ESB?** No como producto. Sus funciones están repartidas:
+- el gateway enruta;
+- el BFF transforma los datos;
+- la saga orquesta la compra;
+- el outbox entrega los eventos.
+
+### Comunicación
+
+**6. ¿Cuándo REST, cuándo gRPC y cuándo eventos?**
+- **REST:** clientes y Booking.
+- **gRPC:** llamadas internas rápidas de la saga (pricing, inventory, order y booking).
+- **Eventos:** avisos que no necesitan respuesta inmediata (stock, precio y reseña).
+
+**7. ¿Qué es el BFF y por qué existe?**
+- Arma los datos como los necesitan la web y la app, para que el cliente no haga muchas llamadas.
+- Booking no pasa por el BFF: usa `/api/v3` directamente.
+
+**8. ¿Qué pasa si el gateway se cae?** Es un punto único de falla. Hoy corre con 1 réplica, por costo; en producción tendría
+2 o más.
+
+### Consistencia y fallas
+
+**9. ¿Cómo se garantiza que una reserva no quede a medias?** Con una **saga orquestada** en ms-booking. Si falla un paso, se
+compensa en orden inverso: se reembolsa el pago, se cancela la orden y se liberan los cupos.
+
+**10. ¿Saga orquestada o coreografiada? ¿Por qué?** Orquestada. Es más fácil de seguir y depurar, y Booking necesita una
+respuesta inmediata con la reserva confirmada.
+
+**11. ¿Cómo se evita vender dos veces el último cupo?** Con `SELECT … FOR UPDATE` en ms-inventory.
+
+**12. ¿Qué pasa si Booking reintenta la misma compra?** Con la misma `Idempotency-Key` recibe la misma reserva. Con la misma
+clave y otro cuerpo, recibe 409.
+
+**13. ¿Consistencia fuerte o eventual?** Fuerte dentro de cada servicio y eventual entre servicios. Por ejemplo, el precio que
+guarda el catálogo se actualiza por evento.
+
+### Seguridad, operación y evolución
+
+**14. ¿Cómo se autentica cada cliente?**
+- Turista y panel: JWT.
+- Booking: `X-API-Key`.
+- Entre servicios: `X-Servicio-Token`.
+
+Detalle en [07-seguridad.md](07-seguridad.md).
+
+**15. ¿Cómo se sigue un error entre 7 servicios?**
+- Con `X-Correlation-Id`: el mismo id viaja por todos y aparece en cada línea de log.
+- Con la salud agregada en `/api/v3/health`.
+
+Detalle en [09-observabilidad.md](09-observabilidad.md).
+
+**16. ¿Cómo se versiona la API sin romper a Booking?** v2 y v3 conviven. Solo se agregan campos, nunca se quitan.
+
+**17. ¿Qué se mejoraría?**
+- Límite de peticiones en el gateway (OWASP API4).
+- Circuit breaker.
+- Más de una réplica.
+- RabbitMQ si crece el volumen.
+- Monitor del gateway de Azure.
+
 ## Dónde está el código
 
 Los enlaces abren el archivo en el repositorio.
@@ -84,6 +167,7 @@ Los enlaces abren el archivo en el repositorio.
 | [ms-refund/src/](../microservicios/ms-refund/src/) | Reembolsos |
 | [ms-invoicing/src/](../microservicios/ms-invoicing/src/) | Facturación |
 | [ms-identity/src/](../microservicios/ms-identity/src/) | Turistas |
+| [outbox.ts](../microservicios/ms-booking/src/comun/outbox.ts) | Bus de eventos (patrón Outbox): cada servicio tiene una copia en `src/comun/outbox.ts`. Explicado en [03-bus-de-eventos-esb-y-outbox.md](03-bus-de-eventos-esb-y-outbox.md) |
 | [proto/](../microservicios/proto/) | Contratos gRPC entre servicios |
 | [docker-compose.yml](../microservicios/docker-compose.yml) | Bases de datos locales para desarrollo y pruebas |
 | [backend/src/](../backend/src/) | API de la tienda (login, registro, fotos) en Vercel |
